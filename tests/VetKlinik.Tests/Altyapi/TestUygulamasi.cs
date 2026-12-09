@@ -12,7 +12,7 @@ namespace VetKlinik.Tests.Altyapi;
 /// </summary>
 public class TestUygulamasi : WebApplicationFactory<Program>
 {
-    public const string AdminEmail = "ogrencinumarasi@sakarya.edu.tr";
+    public const string AdminEmail = "b241200020@sakarya.edu.tr";
     public const string Sifre = "sau";
     public const string UyeEmail = "uye@vetklinik.com";
     public const string VeterinerEmail = "ayse.yilmaz@vetklinik.com";

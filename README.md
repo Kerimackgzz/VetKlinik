@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| **Öğrenci No** | OGRENCI_NO |
-| **Ad Soyad** | AD SOYAD |
-| **Ders Grubu** | GRUP |
+| **Öğrenci No** | b241200020 |
+| **Ad Soyad** | Kerim Açıkgöz |
+| **Ders Grubu** | A |
 | **GitHub** | https://github.com/Kerimackgzz/VetKlinik |
 
 ## Proje Hakkında
@@ -56,7 +56,7 @@ Testleri çalıştırmak için: `dotnet test`
 
 | Rol | E-posta | Şifre |
 |---|---|---|
-| Admin | ogrencinumarasi@sakarya.edu.tr | sau |
+| Admin | b241200020@sakarya.edu.tr | sau |
 | Veteriner | ayse.yilmaz@vetklinik.com | sau |
 | Veteriner | mehmet.demir@vetklinik.com | sau |
 | Üye | uye@vetklinik.com | sau |
