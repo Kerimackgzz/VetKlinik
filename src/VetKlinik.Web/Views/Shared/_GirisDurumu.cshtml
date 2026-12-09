@@ -1,0 +1,30 @@
+@if (User.Identity?.IsAuthenticated == true)
+{
+    var rol = User.IsInRole(Roller.Admin) ? "Admin" : User.IsInRole(Roller.Veteriner) ? "Veteriner" : "Üye";
+    <ul class="navbar-nav">
+        <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-person-circle"></i> @User.Identity.Name
+                <span class="badge rounded-pill text-bg-light ms-1">@rol</span>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li>
+                    <form asp-area="" asp-controller="Hesap" asp-action="Cikis" method="post">
+                        <button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right"></i> Çıkış Yap</button>
+                    </form>
+                </li>
+            </ul>
+        </li>
+    </ul>
+}
+else
+{
+    <ul class="navbar-nav">
+        <li class="nav-item">
+            <a class="nav-link" asp-area="" asp-controller="Hesap" asp-action="Giris"><i class="bi bi-box-arrow-in-right"></i> Giriş Yap</a>
+        </li>
+        <li class="nav-item ms-lg-2">
+            <a class="btn btn-warning btn-sm mt-1" asp-area="" asp-controller="Hesap" asp-action="Kayit">Üye Ol</a>
+        </li>
+    </ul>
+}

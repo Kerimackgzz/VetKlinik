@@ -1,0 +1,51 @@
+@model KayitViewModel
+@{
+    ViewData["Title"] = "Üye Ol";
+}
+<div class="card vk-card vk-auth-card">
+    <div class="card-body p-4">
+        <div class="text-center mb-4">
+            <span class="vk-icon mb-2"><i class="bi bi-person-plus"></i></span>
+            <h1 class="h4">Üye Ol</h1>
+            <p class="text-muted small mb-0">Evcil hayvanlarınızı kaydedin, kolayca randevu alın.</p>
+        </div>
+        <form asp-action="Kayit" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+            <div class="mb-3">
+                <label asp-for="AdSoyad" class="form-label"></label>
+                <input asp-for="AdSoyad" class="form-control" autocomplete="name" />
+                <span asp-validation-for="AdSoyad"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" autocomplete="email" />
+                <span asp-validation-for="Email"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Telefon" class="form-label"></label>
+                <input asp-for="Telefon" class="form-control" autocomplete="tel" placeholder="05xx xxx xx xx" />
+                <span asp-validation-for="Telefon"></span>
+            </div>
+            <div class="row">
+                <div class="col-sm-6 mb-3">
+                    <label asp-for="Sifre" class="form-label"></label>
+                    <input asp-for="Sifre" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="Sifre"></span>
+                </div>
+                <div class="col-sm-6 mb-3">
+                    <label asp-for="SifreTekrar" class="form-label"></label>
+                    <input asp-for="SifreTekrar" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="SifreTekrar"></span>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Kayıt Ol</button>
+        </form>
+        <p class="text-center small mt-3 mb-0">
+            Zaten üye misiniz? <a asp-action="Giris">Giriş yapın</a>
+        </p>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

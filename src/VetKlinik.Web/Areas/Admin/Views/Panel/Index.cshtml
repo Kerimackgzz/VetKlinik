@@ -1,0 +1,31 @@
+@model AdminPanelViewModel
+@{
+    ViewData["Title"] = "Admin Paneli";
+    var kartlar = new (string Baslik, int Deger, string Ikon)[]
+    {
+        ("Klinik", Model.KlinikSayisi, "bi-hospital"),
+        ("Hizmet", Model.HizmetSayisi, "bi-clipboard2-pulse"),
+        ("Veteriner Hekim", Model.VeterinerSayisi, "bi-person-badge"),
+        ("Üye", Model.UyeSayisi, "bi-people"),
+        ("Evcil Hayvan", Model.EvcilHayvanSayisi, "bi-heart"),
+        ("Bekleyen Randevu", Model.BekleyenRandevuSayisi, "bi-hourglass-split"),
+        ("Bugünkü Randevu", Model.BugunkuRandevuSayisi, "bi-calendar-check")
+    };
+}
+<h1 class="vk-section-title h3 mb-4">Admin Paneli</h1>
+<div class="row g-3">
+    @foreach (var k in kartlar)
+    {
+        <div class="col-sm-6 col-xl-4">
+            <div class="card vk-card vk-stat h-100">
+                <div class="card-body d-flex align-items-center">
+                    <span class="vk-icon me-3"><i class="bi @k.Ikon"></i></span>
+                    <div>
+                        <div class="display-6">@k.Deger</div>
+                        <div class="text-muted small">@k.Baslik</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

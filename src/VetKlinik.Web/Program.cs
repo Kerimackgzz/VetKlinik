@@ -1,0 +1,112 @@
+using System.Globalization;
+using System.Text.Encodings.Web;
+using System.Text.Unicode;
+using Microsoft.Extensions.WebEncoders;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Localization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using VetKlinik.Web.Data;
+using VetKlinik.Web.Models.Entities;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// ---------- Veritabanı (EF Core Code First + SQLite) ----------
+// Bağlantı dizesi servis çözümlenirken okunur; böylece testler kendi veritabanı dosyasını verebilir.
+builder.Services.AddDbContext<ApplicationDbContext>((sp, options) =>
+    options.UseSqlite(sp.GetRequiredService<IConfiguration>().GetConnectionString("DefaultConnection")
+                      ?? "Data Source=vetklinik.db"));
+
+// ---------- Kimlik (ASP.NET Core Identity + roller) ----------
+builder.Services
+    .AddIdentity<ApplicationUser, IdentityRole>(options =>
+    {
+        // Ödevde admin şifresi "sau" olarak istendiği için şifre kuralları gevşetildi.
+        options.Password.RequiredLength = 3;
+        options.Password.RequireDigit = false;
+        options.Password.RequireLowercase = false;
+        options.Password.RequireUppercase = false;
+        options.Password.RequireNonAlphanumeric = false;
+        options.User.RequireUniqueEmail = true;
+        options.SignIn.RequireConfirmedAccount = false;
+    })
+    .AddEntityFrameworkStores<ApplicationDbContext>()
+    .AddDefaultTokenProviders()
+    .AddErrorDescriber<TurkceIdentityHataAciklayici>();
+
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Hesap/Giris";
+    options.LogoutPath = "/Hesap/Cikis";
+    options.AccessDeniedPath = "/Hesap/ErisimEngellendi";
+    options.SlidingExpiration = true;
+
+    // API ve MCP uçları yönlendirme yerine 401/403 durum kodu döndürmelidir.
+    options.Events.OnRedirectToLogin = ctx =>
+    {
+        if (ApiIstegiMi(ctx.Request)) ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        else ctx.Response.Redirect(ctx.RedirectUri);
+        return Task.CompletedTask;
+    };
+    options.Events.OnRedirectToAccessDenied = ctx =>
+    {
+        if (ApiIstegiMi(ctx.Request)) ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
+        else ctx.Response.Redirect(ctx.RedirectUri);
+        return Task.CompletedTask;
+    };
+});
+
+// Tüm POST formlarında anti-forgery (CSRF) token kontrolü otomatik yapılır.
+builder.Services.AddControllersWithViews(o => o.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
+
+// Türkçe karakterlerin (ş, ğ, ı...) HTML çıktısında &#x..; olarak kodlanmasını engeller.
+builder.Services.Configure<WebEncoderOptions>(o => o.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
+
+var app = builder.Build();
+
+// ---------- Türkçe kültür (tarih, para birimi, ondalık ayırıcı) ----------
+var tr = new CultureInfo("tr-TR");
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(tr),
+    SupportedCultures = new[] { tr },
+    SupportedUICultures = new[] { tr }
+});
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/Home/Error");
+    app.UseHsts();
+}
+
+app.UseHttpsRedirection();
+// 404/403 gibi durumlarda Türkçe hata sayfası gösterilir; API ve MCP uçları ham durum kodunu döndürür.
+app.UseWhen(ctx => !ApiIstegiMi(ctx.Request), b => b.UseStatusCodePagesWithReExecute("/Home/Durum/{0}"));
+app.UseRouting();
+
+// Önce kimlik doğrulama (kim?), sonra yetkilendirme (ne yapabilir?).
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapStaticAssets();
+
+app.MapControllerRoute(
+    name: "areas",
+    pattern: "{area:exists}/{controller=Panel}/{action=Index}/{id?}")
+    .WithStaticAssets();
+
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}")
+    .WithStaticAssets();
+
+// Migration'ları uygular, rolleri, admin hesabını ve demo verilerini ekler.
+await DbSeeder.SeedAsync(app.Services);
+
+app.Run();
+
+static bool ApiIstegiMi(HttpRequest request) =>
+    request.Path.StartsWithSegments("/api") || request.Path.StartsWithSegments("/mcp");
+
+// Entegrasyon testlerinin (WebApplicationFactory) Program sınıfına erişebilmesi için.
+public partial class Program { }

@@ -1,0 +1,108 @@
+/* VetKlinik tema — Bootstrap 5 değişkenleri üzerine kurulu */
+:root {
+    --vk-primary: #0f766e;
+    --vk-primary-dark: #115e59;
+    --vk-primary-light: #ccfbf1;
+    --vk-accent: #f59e0b;
+    --vk-bg: #f6f8f7;
+    --bs-primary: var(--vk-primary);
+    --bs-primary-rgb: 15, 118, 110;
+    --bs-link-color: var(--vk-primary);
+    --bs-link-hover-color: var(--vk-primary-dark);
+    --bs-link-color-rgb: 15, 118, 110;
+    --bs-body-bg: var(--vk-bg);
+    --bs-focus-ring-color: rgba(15, 118, 110, .25);
+    --bs-primary-bg-subtle: var(--vk-primary-light);
+    --bs-primary-text-emphasis: var(--vk-primary-dark);
+}
+
+html { font-size: 15px; }
+@media (min-width: 768px) { html { font-size: 16px; } }
+
+body { background-color: var(--vk-bg); }
+
+.btn-primary {
+    --bs-btn-bg: var(--vk-primary);
+    --bs-btn-border-color: var(--vk-primary);
+    --bs-btn-hover-bg: var(--vk-primary-dark);
+    --bs-btn-hover-border-color: var(--vk-primary-dark);
+    --bs-btn-active-bg: var(--vk-primary-dark);
+    --bs-btn-active-border-color: var(--vk-primary-dark);
+    --bs-btn-disabled-bg: var(--vk-primary);
+    --bs-btn-disabled-border-color: var(--vk-primary);
+}
+.btn-outline-primary {
+    --bs-btn-color: var(--vk-primary);
+    --bs-btn-border-color: var(--vk-primary);
+    --bs-btn-hover-bg: var(--vk-primary);
+    --bs-btn-hover-border-color: var(--vk-primary);
+    --bs-btn-active-bg: var(--vk-primary-dark);
+    --bs-btn-active-border-color: var(--vk-primary-dark);
+}
+.text-bg-primary { background-color: var(--vk-primary) !important; }
+
+.form-control:focus, .form-select:focus, .form-check-input:focus {
+    border-color: #5eead4;
+    box-shadow: 0 0 0 .2rem rgba(15, 118, 110, .2);
+}
+.form-check-input:checked { background-color: var(--vk-primary); border-color: var(--vk-primary); }
+
+/* Navigasyon ve alt bilgi */
+.vk-navbar { background: linear-gradient(90deg, var(--vk-primary-dark), var(--vk-primary)); }
+.vk-footer { background-color: #0b3b38; color: #cbd5e1; }
+
+/* Anasayfa karşılama alanı */
+.vk-hero {
+    background: linear-gradient(135deg, var(--vk-primary-dark) 0%, var(--vk-primary) 100%);
+    color: #fff;
+    border-radius: 1rem;
+    padding: 3rem 2rem;
+    position: relative;
+    overflow: hidden;
+}
+.vk-hero-icon {
+    position: absolute;
+    right: 2rem;
+    bottom: -2.5rem;
+    font-size: 12rem;
+    opacity: .12;
+    pointer-events: none;
+}
+
+/* Kartlar */
+.vk-card {
+    border: 0;
+    border-radius: .85rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .06), 0 4px 14px rgba(15, 118, 110, .06);
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+.vk-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(15, 118, 110, .14); }
+@media (prefers-reduced-motion: reduce) { .vk-card, .vk-card:hover { transition: none; transform: none; } }
+.vk-icon {
+    width: 3rem; height: 3rem;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: .75rem;
+    background-color: var(--vk-primary-light);
+    color: var(--vk-primary);
+    font-size: 1.4rem;
+}
+.vk-stat .display-6 { font-weight: 700; color: var(--vk-primary); }
+
+.vk-section-title { font-weight: 700; color: #0b3b38; }
+.vk-section-title::after {
+    content: ""; display: block; width: 3rem; height: 4px; margin-top: .4rem;
+    background-color: var(--vk-accent); border-radius: 2px;
+}
+
+/* Kimlik sayfaları */
+.vk-auth-card { max-width: 460px; margin: 0 auto; }
+
+/* Admin paneli */
+.vk-sidebar .nav-link { color: #334155; border-radius: .5rem; }
+.vk-sidebar .nav-link.active, .vk-sidebar .nav-link:hover { background-color: var(--vk-primary-light); color: var(--vk-primary-dark); }
+
+/* Doğrulama mesajları */
+.field-validation-error, .validation-summary-errors { color: #dc3545; font-size: .875rem; }
+.input-validation-error { border-color: #dc3545 !important; }
+
+.table > :not(caption) > * > * { vertical-align: middle; }

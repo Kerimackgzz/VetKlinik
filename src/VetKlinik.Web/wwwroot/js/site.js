@@ -1,0 +1,1 @@
+// Sitenin genel JavaScript kodları.

@@ -1,0 +1,24 @@
+@{
+    Layout = "/Views/Shared/_Layout.cshtml";
+    var aktif = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Sinif(string c) => aktif == c ? "nav-link active" : "nav-link";
+}
+<div class="row g-4">
+    <aside class="col-lg-3">
+        <div class="card vk-card">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-muted mb-3"><i class="bi bi-gear"></i> Yönetim</h2>
+                <nav class="nav flex-column vk-sidebar">
+                    <a class="@Sinif("Panel")" asp-area="Admin" asp-controller="Panel" asp-action="Index"><i class="bi bi-speedometer2"></i> Özet</a>
+                </nav>
+            </div>
+        </div>
+    </aside>
+    <section class="col-lg-9">
+        @RenderBody()
+    </section>
+</div>
+
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

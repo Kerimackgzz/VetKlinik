@@ -1,0 +1,15 @@
+﻿@model ErrorViewModel
+@{
+    ViewData["Title"] = "Hata";
+}
+@* Beklenmeyen sunucu hatalarında (500) gösterilen sayfa. *@
+<div class="text-center py-5">
+    <div class="display-1 text-danger"><i class="bi bi-exclamation-octagon" aria-hidden="true"></i></div>
+    <h1 class="h3">Beklenmeyen bir hata oluştu</h1>
+    <p class="text-muted">İşleminiz sırasında bir sorun oluştu. Lütfen daha sonra tekrar deneyin.</p>
+    @if (Model.ShowRequestId)
+    {
+        <p class="small text-muted">İstek kimliği: <code>@Model.RequestId</code></p>
+    }
+    <a class="btn btn-primary" asp-area="" asp-controller="Home" asp-action="Index">Anasayfaya dön</a>
+</div>

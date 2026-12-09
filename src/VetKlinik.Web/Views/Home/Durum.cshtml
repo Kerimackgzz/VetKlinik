@@ -1,0 +1,17 @@
+@{
+    var kod = (int)(ViewData["Kod"] ?? 0);
+    var (baslik, mesaj) = kod switch
+    {
+        404 => ("Sayfa bulunamadı", "Aradığınız sayfa veya kayıt mevcut değil ya da size ait değil."),
+        403 => ("Erişim engellendi", "Bu sayfayı görüntüleme yetkiniz bulunmuyor."),
+        400 => ("Geçersiz istek", "İstek işlenemedi."),
+        _ => ("Bir sorun oluştu", "İşleminiz tamamlanamadı.")
+    };
+    ViewData["Title"] = baslik;
+}
+<div class="text-center py-5">
+    <div class="display-1 fw-bold text-primary">@kod</div>
+    <h1 class="h3">@baslik</h1>
+    <p class="text-muted">@mesaj</p>
+    <a class="btn btn-primary" asp-area="" asp-controller="Home" asp-action="Index"><i class="bi bi-house"></i> Anasayfaya dön</a>
+</div>

@@ -1,0 +1,105 @@
+﻿@model AnasayfaViewModel
+@{
+    ViewData["Title"] = "Anasayfa";
+}
+
+<section class="vk-hero mb-5">
+    <i class="bi bi-heart-pulse vk-hero-icon" aria-hidden="true"></i>
+    <div class="row">
+        <div class="col-lg-8">
+            <h1 class="display-5 fw-bold">Can dostlarınız için kolay randevu</h1>
+            <p class="lead mb-4">
+                Evcil hayvanlarınızın aşı takvimini, muayene geçmişini ve randevularını tek bir yerden yönetin.
+                Uzman veteriner hekimlerimizin müsait saatlerine anında randevu alın.
+            </p>
+            @if (User.Identity?.IsAuthenticated != true)
+            {
+                <a class="btn btn-warning btn-lg me-2" asp-controller="Hesap" asp-action="Kayit"><i class="bi bi-person-plus"></i> Hemen Üye Ol</a>
+                <a class="btn btn-outline-light btn-lg" asp-controller="Hesap" asp-action="Giris">Giriş Yap</a>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="mb-5">
+    <h2 class="vk-section-title h3 mb-4">Hizmetlerimiz</h2>
+    @if (!Model.Hizmetler.Any())
+    {
+        <p class="text-muted">Henüz tanımlanmış hizmet bulunmuyor.</p>
+    }
+    <div class="row g-4">
+        @foreach (var h in Model.Hizmetler)
+        {
+            <div class="col-sm-6 col-lg-4">
+                <div class="card vk-card h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <span class="vk-icon me-3"><i class="bi bi-clipboard2-pulse"></i></span>
+                            <h3 class="h5 mb-0">@h.Ad</h3>
+                        </div>
+                        <p class="text-muted small mb-3">@h.Aciklama</p>
+                        <div class="d-flex justify-content-between">
+                            <span class="badge text-bg-light border"><i class="bi bi-clock"></i> @h.SureDakika dk</span>
+                            <span class="fw-semibold text-success">@h.Ucret.ToString("C0")</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<section class="mb-5">
+    <h2 class="vk-section-title h3 mb-4">Veteriner Hekimlerimiz</h2>
+    <div class="row g-4">
+        @foreach (var v in Model.Veterinerler)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="card vk-card h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="vk-icon me-3"><i class="bi bi-person-badge"></i></span>
+                            <div>
+                                <h3 class="h5 mb-0">@v.AdSoyad</h3>
+                                <small class="text-muted">@string.Join(" · ", new[] { v.Unvan, v.Klinik?.Ad }.Where(x => !string.IsNullOrEmpty(x)))</small>
+                            </div>
+                        </div>
+                        <p class="small mb-2">@v.Biyografi</p>
+                        @foreach (var u in v.Uzmanliklar)
+                        {
+                            <span class="badge rounded-pill text-bg-primary me-1">@u.Ad</span>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+@foreach (var k in Model.Klinikler)
+{
+    <section class="card vk-card mb-4">
+        <div class="card-body row">
+            <div class="col-md-6">
+                <h2 class="h4"><i class="bi bi-hospital text-primary"></i> @k.Ad</h2>
+                <p class="mb-1"><i class="bi bi-geo-alt"></i> @k.Adres</p>
+                <p class="mb-1"><i class="bi bi-telephone"></i> @k.Telefon</p>
+                @if (!string.IsNullOrEmpty(k.Email))
+                {
+                    <p class="mb-0"><i class="bi bi-envelope"></i> @k.Email</p>
+                }
+            </div>
+            <div class="col-md-6">
+                <h3 class="h6 text-muted mt-3 mt-md-0">Çalışma Saatleri</h3>
+                <table class="table table-sm mb-0">
+                    <tbody>
+                        @foreach (var c in k.CalismaSaatleri.OrderBy(c => ((int)c.Gun + 6) % 7))
+                        {
+                            <tr><td>@c.Gun.TurkceAd()</td><td class="text-end">@c.Acilis.ToString("HH\\:mm") – @c.Kapanis.ToString("HH\\:mm")</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+}
