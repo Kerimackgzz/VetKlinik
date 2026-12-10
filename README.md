@@ -69,6 +69,21 @@ Testleri çalıştırmak için: `dotnet test`
 | **Veteriner** | Kendi randevularını onaylama/reddetme, muayene notu girme |
 | **Üye** | Evcil hayvan ve aşı kaydı yönetimi, randevu alma (yalnızca kendi verileri) |
 
+## Özellikler
+
+### Admin Paneli (`/Admin`)
+- **Klinikler:** ekleme, listeleme, detay, düzenleme, silme; haftanın her günü için çalışma saatleri
+- **Hizmetler:** klinik, süre (dk) ve ücret tanımı; isim ve kliniğe göre arama/filtreleme; pasif yapma
+- **Uzmanlık alanları:** ekleme, düzenleme, silme (aynı isim engellenir)
+- **Veteriner hekimler:** uzmanlıklar ve verebildiği hizmetler (çoka-çok), haftalık müsaitlik saatleri,
+  isteğe bağlı giriş hesabı (Veteriner rolü); isim, klinik ve uzmanlığa göre filtreleme
+
+**İş kuralları**
+- Hekimin müsaitliği kliniğin çalışma saatleri dışına taşamaz; klinik saatleri de hekim müsaitliğini dışarıda bırakacak şekilde daraltılamaz.
+- Hekim yalnızca kendi kliniğinin hizmetlerini verebilir.
+- Randevularda kullanılmış hizmet / hekim ve bağlı kaydı olan klinik silinemez, pasif yapılır (geçmiş korunur).
+- Formlarda hem istemci (jQuery Validation) hem sunucu (DataAnnotations + iş kuralları) doğrulaması vardır; mesajlar Türkçedir.
+
 ## Veritabanı Modeli
 
 | Varlık | Açıklama |
