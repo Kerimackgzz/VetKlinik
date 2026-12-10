@@ -8,6 +8,8 @@ public class Hizmet
 {
     public int Id { get; set; }
 
+    [Required(ErrorMessage = "Klinik seçiniz.")]
+    [Range(1, int.MaxValue, ErrorMessage = "Klinik seçiniz.")]
     [Display(Name = "Klinik")]
     public int KlinikId { get; set; }
     public Klinik? Klinik { get; set; }
@@ -21,10 +23,12 @@ public class Hizmet
     [Display(Name = "Açıklama")]
     public string? Aciklama { get; set; }
 
+    [Required(ErrorMessage = "{0} zorunludur.")]
     [Range(5, 480, ErrorMessage = "Süre {1}-{2} dakika arasında olmalıdır.")]
     [Display(Name = "Süre (dk)")]
     public int SureDakika { get; set; }
 
+    [Required(ErrorMessage = "{0} zorunludur.")]
     [Range(typeof(decimal), "0", "100000", ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true, ErrorMessage = "Ücret {1}-{2} arasında olmalıdır.")]
     [Column(TypeName = "decimal(10,2)")]
     [Display(Name = "Ücret (₺)")]

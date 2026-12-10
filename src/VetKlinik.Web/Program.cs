@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Web.Data;
+using VetKlinik.Web.Helpers;
 using VetKlinik.Web.Models.Entities;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -57,7 +58,26 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 // Tüm POST formlarında anti-forgery (CSRF) token kontrolü otomatik yapılır.
-builder.Services.AddControllersWithViews(o => o.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
+builder.Services.AddControllersWithViews(o =>
+{
+    o.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+
+    // Boş bırakılamayan alanlar için Türkçe "zorunludur" mesajı.
+    o.ModelMetadataDetailsProviders.Add(new TurkceZorunluAlanSaglayici());
+
+    // Model bağlama (ör. sayı alanına harf girilmesi) hata mesajları Türkçeleştirilir.
+    var m = o.ModelBindingMessageProvider;
+    m.SetValueMustNotBeNullAccessor(_ => "Bu alan zorunludur.");
+    m.SetMissingBindRequiredValueAccessor(alan => $"{alan} zorunludur.");
+    m.SetMissingKeyOrValueAccessor(() => "Bu alan zorunludur.");
+    m.SetAttemptedValueIsInvalidAccessor((deger, alan) => $"'{deger}' değeri {alan} için geçerli değil.");
+    m.SetUnknownValueIsInvalidAccessor(alan => $"{alan} için geçerli bir değer giriniz.");
+    m.SetValueIsInvalidAccessor(deger => $"'{deger}' geçerli bir değer değil.");
+    m.SetValueMustBeANumberAccessor(alan => $"{alan} alanına sayı giriniz.");
+    m.SetNonPropertyAttemptedValueIsInvalidAccessor(deger => $"'{deger}' geçerli bir değer değil.");
+    m.SetNonPropertyUnknownValueIsInvalidAccessor(() => "Geçerli bir değer giriniz.");
+    m.SetNonPropertyValueMustBeANumberAccessor(() => "Sayı giriniz.");
+});
 
 // Türkçe karakterlerin (ş, ğ, ı...) HTML çıktısında &#x..; olarak kodlanmasını engeller.
 builder.Services.Configure<WebEncoderOptions>(o => o.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));

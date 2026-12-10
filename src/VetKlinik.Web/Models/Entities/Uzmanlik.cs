@@ -8,7 +8,7 @@ public class Uzmanlik
     public int Id { get; set; }
 
     [Required(ErrorMessage = "Uzmanlık adı zorunludur.")]
-    [StringLength(60)]
+    [StringLength(60, MinimumLength = 2, ErrorMessage = "Uzmanlık adı {2}-{1} karakter olmalıdır.")]
     [Display(Name = "Uzmanlık")]
     public string Ad { get; set; } = string.Empty;
 

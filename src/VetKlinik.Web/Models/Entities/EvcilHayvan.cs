@@ -27,9 +27,11 @@ public class EvcilHayvan
     [Display(Name = "Irkı")]
     public string Irk { get; set; } = string.Empty;
 
+    [Required(ErrorMessage = "{0} zorunludur.")]
     [Display(Name = "Doğum Tarihi")]
     public DateOnly DogumTarihi { get; set; }
 
+    [Required(ErrorMessage = "{0} zorunludur.")]
     // Sınırlar kültürden bağımsız okunur; aksi halde tr-TR'de "0.01" ifadesi hata verir.
     [Range(typeof(decimal), "0.01", "1000", ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true,
         ErrorMessage = "Kilo {1}-{2} kg arasında olmalıdır.")]

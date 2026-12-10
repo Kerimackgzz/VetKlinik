@@ -6,6 +6,8 @@ public class Veteriner
 {
     public int Id { get; set; }
 
+    [Required(ErrorMessage = "Klinik seçiniz.")]
+    [Range(1, int.MaxValue, ErrorMessage = "Klinik seçiniz.")]
     [Display(Name = "Klinik")]
     public int KlinikId { get; set; }
     public Klinik? Klinik { get; set; }
