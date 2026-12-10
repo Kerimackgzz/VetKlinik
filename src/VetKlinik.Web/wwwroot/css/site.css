@@ -76,8 +76,8 @@ body { background-color: var(--vk-bg); }
     box-shadow: 0 1px 3px rgba(0, 0, 0, .06), 0 4px 14px rgba(15, 118, 110, .06);
     transition: transform .15s ease, box-shadow .15s ease;
 }
-.vk-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(15, 118, 110, .14); }
-@media (prefers-reduced-motion: reduce) { .vk-card, .vk-card:hover { transition: none; transform: none; } }
+.vk-card-hover:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(15, 118, 110, .14); }
+@media (prefers-reduced-motion: reduce) { .vk-card, .vk-card-hover:hover { transition: none; transform: none; } }
 .vk-icon {
     width: 3rem; height: 3rem;
     display: inline-flex; align-items: center; justify-content: center;
@@ -106,3 +106,6 @@ body { background-color: var(--vk-bg); }
 .input-validation-error { border-color: #dc3545 !important; }
 
 .table > :not(caption) > * > * { vertical-align: middle; }
+
+/* Haftalık plan tablosu */
+.vk-plan input[type="time"] { min-width: 7rem; }

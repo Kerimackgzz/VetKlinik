@@ -1,0 +1,102 @@
+@model VeterinerFormViewModel
+@* Hekim ekleme ve düzenleme formlarında ortak alanlar. *@
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <h2 class="h6 text-muted">Genel Bilgiler</h2>
+        <div class="mb-3">
+            <label asp-for="Veteriner.KlinikId" class="form-label"></label>
+            <select asp-for="Veteriner.KlinikId" asp-items="Model.Klinikler" class="form-select" id="vetKlinik">
+                <option value="">Klinik seçiniz</option>
+            </select>
+            <span asp-validation-for="Veteriner.KlinikId"></span>
+        </div>
+        <div class="row">
+            <div class="col-sm-7 mb-3">
+                <label asp-for="Veteriner.AdSoyad" class="form-label"></label>
+                <input asp-for="Veteriner.AdSoyad" class="form-control" />
+                <span asp-validation-for="Veteriner.AdSoyad"></span>
+            </div>
+            <div class="col-sm-5 mb-3">
+                <label asp-for="Veteriner.Unvan" class="form-label"></label>
+                <input asp-for="Veteriner.Unvan" class="form-control" placeholder="Vet. Hekim" />
+                <span asp-validation-for="Veteriner.Unvan"></span>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Veteriner.Telefon" class="form-label"></label>
+            <input asp-for="Veteriner.Telefon" class="form-control" />
+            <span asp-validation-for="Veteriner.Telefon"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Veteriner.Biyografi" class="form-label"></label>
+            <textarea asp-for="Veteriner.Biyografi" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Veteriner.Biyografi"></span>
+        </div>
+        <div class="form-check form-switch mb-3">
+            <input asp-for="Veteriner.Aktif" class="form-check-input" role="switch" />
+            <label asp-for="Veteriner.Aktif" class="form-check-label">Aktif (randevu alabilir)</label>
+        </div>
+
+        <fieldset class="mb-3">
+            <legend class="h6 text-muted">Uzmanlık Alanları</legend>
+            @foreach (var u in Model.TumUzmanliklar)
+            {
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" name="SeciliUzmanliklar" value="@u.Id" id="uzm-@u.Id"
+                           checked="@Model.SeciliUzmanliklar.Contains(u.Id)" />
+                    <label class="form-check-label" for="uzm-@u.Id">@u.Ad</label>
+                </div>
+            }
+        </fieldset>
+
+        <fieldset class="mb-3">
+            <legend class="h6 text-muted">Verebildiği Hizmetler</legend>
+            <p class="small text-muted mb-2" id="hizmetIpucu">Yalnızca seçilen kliniğin hizmetleri gösterilir.</p>
+            @foreach (var h in Model.TumHizmetler)
+            {
+                @* data-klinik: jQuery ile kliniğe göre süzmek için *@
+                <div class="form-check vk-hizmet-secim" data-klinik="@h.KlinikId">
+                    <input class="form-check-input" type="checkbox" name="SeciliHizmetler" value="@h.Id" id="hzm-@h.Id"
+                           checked="@Model.SeciliHizmetler.Contains(h.Id)" />
+                    <label class="form-check-label" for="hzm-@h.Id">@h.Ad <small class="text-muted">(@h.SureDakika dk)</small></label>
+                </div>
+            }
+            <span asp-validation-for="SeciliHizmetler"></span>
+        </fieldset>
+    </div>
+
+    <div class="col-lg-6">
+        <h2 class="h6 text-muted">Haftalık Müsaitlik</h2>
+        <p class="small text-muted">Hayvan sahipleri yalnızca bu saat aralıklarında randevu alabilir. Saatler klinik çalışma saatleri içinde olmalıdır.</p>
+        <partial name="_HaftalikPlan" for="Musaitlikler" />
+
+        <h2 class="h6 text-muted mt-4">Giriş Hesabı</h2>
+        @if (Model.MevcutHesapEmail is not null)
+        {
+            <p class="small mb-2"><i class="bi bi-person-check text-success" aria-hidden="true"></i> Hesap: <strong>@Model.MevcutHesapEmail</strong></p>
+            <div class="mb-3">
+                <label asp-for="HesapSifre" class="form-label">Yeni şifre (değiştirmek istemiyorsanız boş bırakın)</label>
+                <input asp-for="HesapSifre" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="HesapSifre"></span>
+            </div>
+        }
+        else
+        {
+            <p class="small text-muted">Hekimin randevularını onaylayabilmesi için bir hesap açabilirsiniz (isteğe bağlı).</p>
+            <div class="row">
+                <div class="col-sm-7 mb-3">
+                    <label asp-for="HesapEmail" class="form-label"></label>
+                    <input asp-for="HesapEmail" class="form-control" autocomplete="off" />
+                    <span asp-validation-for="HesapEmail"></span>
+                </div>
+                <div class="col-sm-5 mb-3">
+                    <label asp-for="HesapSifre" class="form-label"></label>
+                    <input asp-for="HesapSifre" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="HesapSifre"></span>
+                </div>
+            </div>
+        }
+    </div>
+</div>

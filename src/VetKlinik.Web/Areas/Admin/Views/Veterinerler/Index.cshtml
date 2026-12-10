@@ -1,0 +1,64 @@
+@model List<Veteriner>
+@{
+    ViewData["Title"] = "Veteriner Hekimler";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="vk-section-title h3 mb-0">Veteriner Hekimler</h1>
+    <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg" aria-hidden="true"></i> Yeni Hekim</a>
+</div>
+
+@* İsim araması, kliniğe ve uzmanlığa göre filtreleme (LINQ) *@
+<form method="get" class="row g-2 mb-3" role="search">
+    <div class="col-md-4">
+        <label for="ara" class="visually-hidden">Hekim ara</label>
+        <input id="ara" name="ara" value="@ViewBag.Ara" class="form-control" placeholder="Hekim adı ara..." />
+    </div>
+    <div class="col-md-3">
+        <label for="klinikId" class="visually-hidden">Klinik</label>
+        <select id="klinikId" name="klinikId" class="form-select" asp-items="ViewBag.Klinikler"><option value="">Tüm klinikler</option></select>
+    </div>
+    <div class="col-md-3">
+        <label for="uzmanlikId" class="visually-hidden">Uzmanlık</label>
+        <select id="uzmanlikId" name="uzmanlikId" class="form-select" asp-items="ViewBag.Uzmanliklar"><option value="">Tüm uzmanlıklar</option></select>
+    </div>
+    <div class="col-md-2 d-grid">
+        <button class="btn btn-outline-primary" type="submit"><i class="bi bi-search" aria-hidden="true"></i> Filtrele</button>
+    </div>
+</form>
+
+<div class="card vk-card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr><th>Hekim</th><th>Klinik</th><th>Uzmanlıklar</th><th class="text-center">Hizmet</th><th>Hesap</th><th>Durum</th><th class="text-end">İşlemler</th></tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-4">Kayıt bulunamadı.</td></tr>
+                }
+                @foreach (var v in Model)
+                {
+                    <tr>
+                        <td><div class="fw-semibold">@v.AdSoyad</div><small class="text-muted">@v.Unvan</small></td>
+                        <td>@v.Klinik?.Ad</td>
+                        <td>
+                            @foreach (var u in v.Uzmanliklar)
+                            {
+                                <span class="badge rounded-pill text-bg-primary me-1">@u.Ad</span>
+                            }
+                        </td>
+                        <td class="text-center">@v.Hizmetler.Count</td>
+                        <td class="small">@(v.Kullanici?.Email ?? "—")</td>
+                        <td><span class="badge @(v.Aktif ? "text-bg-success" : "text-bg-secondary")">@(v.Aktif ? "Aktif" : "Pasif")</span></td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@v.Id" title="Detay"><i class="bi bi-eye" aria-hidden="true"></i><span class="visually-hidden">Detay</span></a>
+                            <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@v.Id" title="Düzenle"><i class="bi bi-pencil" aria-hidden="true"></i><span class="visually-hidden">Düzenle</span></a>
+                            <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@v.Id" title="Sil"><i class="bi bi-trash" aria-hidden="true"></i><span class="visually-hidden">Sil</span></a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

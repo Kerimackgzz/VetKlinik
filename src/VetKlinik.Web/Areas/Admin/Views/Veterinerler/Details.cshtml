@@ -1,0 +1,76 @@
+@model Veteriner
+@{
+    ViewData["Title"] = Model.AdSoyad;
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="vk-section-title h3 mb-1">@Model.AdSoyad</h1>
+        <span class="text-muted">@string.Join(" · ", new[] { Model.Unvan, Model.Klinik?.Ad }.Where(x => !string.IsNullOrEmpty(x)))</span>
+    </div>
+    <div class="text-nowrap">
+        <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.Id"><i class="bi bi-pencil" aria-hidden="true"></i> Düzenle</a>
+        <a class="btn btn-outline-secondary" asp-action="Index">Listeye dön</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card vk-card h-100">
+            <div class="card-body">
+                <h2 class="h6 text-muted">Bilgiler</h2>
+                <dl class="row mb-0">
+                    <dt class="col-5">Durum</dt>
+                    <dd class="col-7"><span class="badge @(Model.Aktif ? "text-bg-success" : "text-bg-secondary")">@(Model.Aktif ? "Aktif" : "Pasif")</span></dd>
+                    <dt class="col-5">Telefon</dt>
+                    <dd class="col-7">@(Model.Telefon ?? "—")</dd>
+                    <dt class="col-5">Giriş hesabı</dt>
+                    <dd class="col-7">@(Model.Kullanici?.Email ?? "Yok")</dd>
+                    <dt class="col-5">Uzmanlıklar</dt>
+                    <dd class="col-7">
+                        @foreach (var u in Model.Uzmanliklar)
+                        {
+                            <span class="badge rounded-pill text-bg-primary me-1">@u.Ad</span>
+                        }
+                    </dd>
+                </dl>
+                @if (!string.IsNullOrEmpty(Model.Biyografi))
+                {
+                    <p class="small mt-3 mb-0">@Model.Biyografi</p>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card vk-card h-100">
+            <div class="card-body">
+                <h2 class="h6 text-muted">Haftalık Müsaitlik</h2>
+                @if (!Model.Musaitlikler.Any()) { <p class="text-muted small mb-0">Müsaitlik tanımlanmamış; bu hekime randevu alınamaz.</p> }
+                <table class="table table-sm mb-0">
+                    <caption class="visually-hidden">Haftalık müsaitlik</caption>
+                    @foreach (var m in Model.Musaitlikler.OrderBy(m => ((int)m.Gun + 6) % 7))
+                    {
+                        <tr><td>@m.Gun.TurkceAd()</td><td class="text-end">@m.Baslangic.ToString("HH\\:mm") – @m.Bitis.ToString("HH\\:mm")</td></tr>
+                    }
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="card vk-card">
+            <div class="card-body">
+                <h2 class="h6 text-muted">Verebildiği Hizmetler</h2>
+                @if (!Model.Hizmetler.Any()) { <p class="text-muted small mb-0">Hizmet atanmamış.</p> }
+                <div class="row g-2">
+                    @foreach (var h in Model.Hizmetler.OrderBy(h => h.Ad))
+                    {
+                        <div class="col-sm-6 col-lg-4">
+                            <div class="border rounded p-2 d-flex justify-content-between">
+                                <span>@h.Ad</span><span class="text-muted small">@h.SureDakika dk · @h.Ucret.ToString("C0")</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

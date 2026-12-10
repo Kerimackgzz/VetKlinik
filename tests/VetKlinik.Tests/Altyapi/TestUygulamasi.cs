@@ -62,13 +62,18 @@ public static partial class HttpIstemciUzantilari
     private static partial Regex TokenRegex();
 
     /// <summary>Formun bulunduğu sayfayı açar, anti-forgery token'ı alır ve formu gönderir.</summary>
-    public static async Task<HttpResponseMessage> FormGonderAsync(
-        this HttpClient istemci, string url, Dictionary<string, string> alanlar, string? formSayfasi = null)
+    public static Task<HttpResponseMessage> FormGonderAsync(
+        this HttpClient istemci, string url, Dictionary<string, string> alanlar, string? formSayfasi = null) =>
+        istemci.FormListesiGonderAsync(url, alanlar.ToList(), formSayfasi);
+
+    /// <summary>Aynı isimde birden çok değer (ör. checkbox listesi) gönderebilen sürüm.</summary>
+    public static async Task<HttpResponseMessage> FormListesiGonderAsync(
+        this HttpClient istemci, string url, List<KeyValuePair<string, string>> alanlar, string? formSayfasi = null)
     {
         var sayfa = await istemci.GetStringAsync(formSayfasi ?? url);
         var eslesme = TokenRegex().Match(sayfa);
         if (!eslesme.Success) throw new InvalidOperationException($"{formSayfasi ?? url} sayfasında form token'ı bulunamadı.");
-        alanlar["__RequestVerificationToken"] = WebUtility.HtmlDecode(eslesme.Groups[1].Value);
+        alanlar.Add(new("__RequestVerificationToken", WebUtility.HtmlDecode(eslesme.Groups[1].Value)));
         return await istemci.PostAsync(url, new FormUrlEncodedContent(alanlar));
     }
 }

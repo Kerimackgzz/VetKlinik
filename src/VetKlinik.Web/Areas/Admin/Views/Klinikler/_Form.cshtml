@@ -1,0 +1,37 @@
+@model KlinikFormViewModel
+@* Klinik ekleme ve düzenleme formlarında ortak kullanılan alanlar. *@
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="mb-3">
+            <label asp-for="Klinik.Ad" class="form-label"></label>
+            <input asp-for="Klinik.Ad" class="form-control" />
+            <span asp-validation-for="Klinik.Ad"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Klinik.Adres" class="form-label"></label>
+            <textarea asp-for="Klinik.Adres" class="form-control" rows="2"></textarea>
+            <span asp-validation-for="Klinik.Adres"></span>
+        </div>
+        <div class="row">
+            <div class="col-sm-6 mb-3">
+                <label asp-for="Klinik.Telefon" class="form-label"></label>
+                <input asp-for="Klinik.Telefon" class="form-control" />
+                <span asp-validation-for="Klinik.Telefon"></span>
+            </div>
+            <div class="col-sm-6 mb-3">
+                <label asp-for="Klinik.Email" class="form-label"></label>
+                <input asp-for="Klinik.Email" class="form-control" />
+                <span asp-validation-for="Klinik.Email"></span>
+            </div>
+        </div>
+        <div class="form-check form-switch mb-3">
+            <input asp-for="Klinik.Aktif" class="form-check-input" role="switch" />
+            <label asp-for="Klinik.Aktif" class="form-check-label"></label>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <h2 class="h6">Çalışma Saatleri</h2>
+        <partial name="_HaftalikPlan" for="Saatler" />
+    </div>
+</div>

@@ -1,15 +1,21 @@
 @{
     Layout = "/Views/Shared/_Layout.cshtml";
+    // Yan menüde bulunulan sayfayı vurgulamak için aktif controller adı
     var aktif = ViewContext.RouteData.Values["controller"]?.ToString();
     string Sinif(string c) => aktif == c ? "nav-link active" : "nav-link";
+    string? Aria(string c) => aktif == c ? "page" : null;
 }
 <div class="row g-4">
     <aside class="col-lg-3">
         <div class="card vk-card">
             <div class="card-body">
-                <h2 class="h6 text-uppercase text-muted mb-3"><i class="bi bi-gear"></i> Yönetim</h2>
-                <nav class="nav flex-column vk-sidebar">
-                    <a class="@Sinif("Panel")" asp-area="Admin" asp-controller="Panel" asp-action="Index"><i class="bi bi-speedometer2"></i> Özet</a>
+                <h2 class="h6 text-uppercase text-muted mb-3"><i class="bi bi-gear" aria-hidden="true"></i> Yönetim</h2>
+                <nav class="nav flex-column vk-sidebar gap-1" aria-label="Admin menüsü">
+                    <a class="@Sinif("Panel")" aria-current="@Aria("Panel")" asp-area="Admin" asp-controller="Panel" asp-action="Index"><i class="bi bi-speedometer2" aria-hidden="true"></i> Özet</a>
+                    <a class="@Sinif("Klinikler")" aria-current="@Aria("Klinikler")" asp-area="Admin" asp-controller="Klinikler" asp-action="Index"><i class="bi bi-hospital" aria-hidden="true"></i> Klinikler</a>
+                    <a class="@Sinif("Hizmetler")" aria-current="@Aria("Hizmetler")" asp-area="Admin" asp-controller="Hizmetler" asp-action="Index"><i class="bi bi-clipboard2-pulse" aria-hidden="true"></i> Hizmetler</a>
+                    <a class="@Sinif("Uzmanliklar")" aria-current="@Aria("Uzmanliklar")" asp-area="Admin" asp-controller="Uzmanliklar" asp-action="Index"><i class="bi bi-award" aria-hidden="true"></i> Uzmanlıklar</a>
+                    <a class="@Sinif("Veterinerler")" aria-current="@Aria("Veterinerler")" asp-area="Admin" asp-controller="Veterinerler" asp-action="Index"><i class="bi bi-person-badge" aria-hidden="true"></i> Veteriner Hekimler</a>
                 </nav>
             </div>
         </div>

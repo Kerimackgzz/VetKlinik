@@ -1,0 +1,21 @@
+@model HizmetFormViewModel
+@{
+    ViewData["Title"] = "Hizmet Düzenle";
+}
+<h1 class="vk-section-title h3 mb-4">Hizmet Düzenle</h1>
+<div class="card vk-card">
+    <div class="card-body">
+        <form asp-action="Edit" asp-route-id="@Model.Hizmet.Id" method="post">
+            <partial name="_Form" />
+            <p class="small text-muted"><i class="bi bi-info-circle" aria-hidden="true"></i> Süre ve ücret değişikliği yalnızca yeni randevuları etkiler.</p>
+            <div class="mt-3">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg" aria-hidden="true"></i> Kaydet</button>
+                <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

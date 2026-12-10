@@ -1,0 +1,41 @@
+@model List<GunlukSaatViewModel>
+@*
+    Haftalık saat tablosu (klinik çalışma saatleri ve hekim müsaitliği için ortak).
+    <partial name="_HaftalikPlan" for="Saatler" /> şeklinde çağrılır; "for" sayesinde
+    alan adları Saatler[0].Acik, Saatler[0].Baslangic ... olarak üretilir.
+*@
+<div class="table-responsive">
+    <table class="table table-sm align-middle vk-plan mb-1">
+        <thead class="table-light">
+            <tr><th>Gün</th><th class="text-center">Açık</th><th>Başlangıç</th><th>Bitiş</th></tr>
+        </thead>
+        <tbody>
+            @for (var i = 0; i < Model.Count; i++)
+            {
+                <tr>
+                    <td class="fw-semibold">
+                        @Model[i].Gun.TurkceAd()
+                        <input type="hidden" asp-for="@Model[i].Gun" />
+                    </td>
+                    <td class="text-center">
+                        <input class="form-check-input vk-plan-acik" type="checkbox" asp-for="@Model[i].Acik"
+                               aria-label="@Model[i].Gun.TurkceAd() açık" />
+                    </td>
+                    <td>
+                        <input class="form-control form-control-sm vk-plan-saat vk-plan-bas" type="time" asp-for="@Model[i].Baslangic" asp-format="{0:HH\:mm}"
+                               data-val="true" data-val-vkplangerekli="Açık günler için saat giriniz."
+                               aria-label="@Model[i].Gun.TurkceAd() başlangıç" />
+                        <span asp-validation-for="@Model[i].Baslangic"></span>
+                    </td>
+                    <td>
+                        <input class="form-control form-control-sm vk-plan-saat vk-plan-bit" type="time" asp-for="@Model[i].Bitis" asp-format="{0:HH\:mm}"
+                               data-val="true" data-val-vkplangerekli="Açık günler için saat giriniz."
+                               data-val-vkplansonra="Bitiş saati başlangıç saatinden sonra olmalıdır."
+                               aria-label="@Model[i].Gun.TurkceAd() bitiş" />
+                        <span asp-validation-for="@Model[i].Bitis"></span>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

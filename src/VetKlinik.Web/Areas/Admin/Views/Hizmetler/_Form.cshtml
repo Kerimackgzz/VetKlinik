@@ -1,0 +1,43 @@
+@model HizmetFormViewModel
+@* Hizmet ekleme ve düzenleme formlarında ortak alanlar. *@
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Hizmet.KlinikId" class="form-label"></label>
+        <select asp-for="Hizmet.KlinikId" asp-items="Model.Klinikler" class="form-select">
+            <option value="">Klinik seçiniz</option>
+        </select>
+        <span asp-validation-for="Hizmet.KlinikId"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Hizmet.Ad" class="form-label"></label>
+        <input asp-for="Hizmet.Ad" class="form-control" />
+        <span asp-validation-for="Hizmet.Ad"></span>
+    </div>
+</div>
+<div class="mb-3">
+    <label asp-for="Hizmet.Aciklama" class="form-label"></label>
+    <textarea asp-for="Hizmet.Aciklama" class="form-control" rows="2"></textarea>
+    <span asp-validation-for="Hizmet.Aciklama"></span>
+</div>
+<div class="row">
+    <div class="col-sm-4 mb-3">
+        <label asp-for="Hizmet.SureDakika" class="form-label"></label>
+        <input asp-for="Hizmet.SureDakika" class="form-control" min="5" max="480" />
+        <span asp-validation-for="Hizmet.SureDakika"></span>
+    </div>
+    <div class="col-sm-4 mb-3">
+        <label asp-for="Hizmet.Ucret" class="form-label"></label>
+        <div class="input-group">
+            <input asp-for="Hizmet.Ucret" class="form-control" inputmode="decimal" />
+            <span class="input-group-text">₺</span>
+        </div>
+        <span asp-validation-for="Hizmet.Ucret"></span>
+    </div>
+    <div class="col-sm-4 mb-3 d-flex align-items-end">
+        <div class="form-check form-switch">
+            <input asp-for="Hizmet.Aktif" class="form-check-input" role="switch" />
+            <label asp-for="Hizmet.Aktif" class="form-check-label"></label>
+        </div>
+    </div>
+</div>
