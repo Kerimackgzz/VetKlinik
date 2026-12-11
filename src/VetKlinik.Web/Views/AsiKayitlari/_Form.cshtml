@@ -1,0 +1,38 @@
+@model AsiKaydiFormViewModel
+@* Aşı kaydı ekleme/düzenleme ortak alanları *@
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+<input type="hidden" asp-for="EvcilHayvanId" />
+<div class="mb-3">
+    <label asp-for="AsiAdi" class="form-label"></label>
+    <input asp-for="AsiAdi" class="form-control" list="asiListesi" />
+    <datalist id="asiListesi">
+        @foreach (var a in AsiKaydiFormViewModel.YayginAsilar)
+        {
+            <option value="@a"></option>
+        }
+    </datalist>
+    <span asp-validation-for="AsiAdi"></span>
+</div>
+<div class="row">
+    <div class="col-sm-6 mb-3">
+        <label asp-for="YapildigiTarih" class="form-label"></label>
+        <input asp-for="YapildigiTarih" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" min="1980-01-01" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="YapildigiTarih"></span>
+    </div>
+    <div class="col-sm-6 mb-3">
+        <label asp-for="SonrakiDozTarihi" class="form-label"></label>
+        <input asp-for="SonrakiDozTarihi" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+        <div class="form-text">
+            Hızlı seçim:
+            <button type="button" class="btn btn-link btn-sm p-0 vk-doz-ekle" data-ay="1">+1 ay</button> ·
+            <button type="button" class="btn btn-link btn-sm p-0 vk-doz-ekle" data-ay="6">+6 ay</button> ·
+            <button type="button" class="btn btn-link btn-sm p-0 vk-doz-ekle" data-ay="12">+1 yıl</button>
+        </div>
+        <span asp-validation-for="SonrakiDozTarihi"></span>
+    </div>
+</div>
+<div class="mb-3">
+    <label asp-for="Notlar" class="form-label"></label>
+    <textarea asp-for="Notlar" class="form-control" rows="2"></textarea>
+    <span asp-validation-for="Notlar"></span>
+</div>

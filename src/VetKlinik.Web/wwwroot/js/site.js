@@ -25,4 +25,35 @@ $(function () {
         hizmetleriSuz();
         $klinik.on('change', hizmetleriSuz);
     }
+
+    // ---- Evcil hayvan formu: fotoğraf önizleme ve istemci tarafı dosya kontrolü ----
+    $('#fotoDosya').on('change', function () {
+        var dosya = this.files && this.files[0];
+        var $hata = $('span[data-valmsg-for="Fotograf"]');
+        $hata.text('');
+        if (!dosya) return;
+        if (!/\.(jpe?g|png|webp)$/i.test(dosya.name)) {
+            $hata.text('Yalnızca JPG, PNG veya WEBP fotoğraf yüklenebilir.').addClass('field-validation-error');
+            this.value = '';
+            return;
+        }
+        if (dosya.size > 2 * 1024 * 1024) {
+            $hata.text('Fotoğraf en fazla 2 MB olabilir.').addClass('field-validation-error');
+            this.value = '';
+            return;
+        }
+        var okuyucu = new FileReader();
+        okuyucu.onload = function (e) { $('#fotoOnizleme').attr('src', e.target.result).removeClass('d-none'); };
+        okuyucu.readAsDataURL(dosya);
+    });
+
+    // ---- Aşı formu: "+1 ay / +6 ay / +1 yıl" ile sonraki doz tarihini doldurur ----
+    $('.vk-doz-ekle').on('click', function () {
+        var yapildi = $('#YapildigiTarih').val();
+        if (!yapildi) return;
+        var t = new Date(yapildi + 'T00:00:00');
+        t.setMonth(t.getMonth() + parseInt($(this).data('ay'), 10));
+        var ay = String(t.getMonth() + 1).padStart(2, '0'), gun = String(t.getDate()).padStart(2, '0');
+        $('#SonrakiDozTarihi').val(t.getFullYear() + '-' + ay + '-' + gun).trigger('change');
+    });
 });

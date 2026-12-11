@@ -1,0 +1,52 @@
+@model AsiTakvimiSayfasiViewModel
+@{
+    ViewData["Title"] = "Aşı Takvimi";
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+    var admin = User.IsInRole(Roller.Admin);
+    // Tüm hayvanların yaklaşan ve gecikmiş dozları tek listede, tarihe göre sıralı
+    var satirlar = Model.Takvimler
+        .SelectMany(t => t.Geciken.Select(a => (t.Hayvan, Asi: a, Gecikti: true))
+            .Concat(t.Yaklasan.Select(a => (t.Hayvan, Asi: a, Gecikti: false))))
+        .OrderBy(x => x.Asi.SonrakiDozTarihi)
+        .ToList();
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="vk-section-title h3 mb-0">Aşı Takvimi</h1>
+    <a class="btn btn-outline-secondary" asp-action="Index">Hayvanlara dön</a>
+</div>
+
+<div class="card vk-card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr><th scope="col">Tarih</th><th scope="col">Hayvan</th>@if (admin) { <th scope="col">Sahibi</th> }<th scope="col">Aşı</th><th scope="col">Durum</th></tr>
+            </thead>
+            <tbody>
+                @if (!satirlar.Any())
+                {
+                    <tr><td colspan="5" class="text-center text-muted py-4">Planlanmış aşı bulunmuyor.</td></tr>
+                }
+                @foreach (var s in satirlar)
+                {
+                    var gun = s.Asi.SonrakiDozTarihi!.Value.DayNumber - bugun.DayNumber;
+                    <tr class="@(s.Gecikti ? "table-danger" : gun <= 30 ? "table-warning" : "")">
+                        <td class="text-nowrap">@s.Asi.SonrakiDozTarihi.Value.ToString("d MMMM yyyy")</td>
+                        <td><a asp-action="Details" asp-route-id="@s.Hayvan.Id">@s.Hayvan.Ad</a> <small class="text-muted">(@s.Hayvan.Tur)</small></td>
+                        @if (admin) { <td>@s.Hayvan.Sahip?.AdSoyad</td> }
+                        <td>@s.Asi.AsiAdi</td>
+                        <td>
+                            @if (s.Gecikti)
+                            {
+                                <span class="badge text-bg-danger">@(-gun) gün gecikti</span>
+                            }
+                            else
+                            {
+                                <span class="badge @(gun <= 30 ? "text-bg-warning" : "text-bg-info")">@(gun == 0 ? "Bugün" : $"{gun} gün kaldı")</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

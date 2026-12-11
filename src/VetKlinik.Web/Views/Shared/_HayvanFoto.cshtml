@@ -1,0 +1,21 @@
+@model EvcilHayvan
+@* Hayvan fotoğrafı; yüklenmemişse türüne göre ikon gösterilir. ViewData["Boyut"] = "sm" küçük gösterim içindir. *@
+@{
+    var kucuk = (ViewData["Boyut"] as string) == "sm";
+    var ikon = Model.Tur.ToLower() switch
+    {
+        "kuş" => "bi-feather",
+        "balık" => "bi-water",
+        _ => "bi-heart-fill"
+    };
+}
+@if (!string.IsNullOrEmpty(Model.FotografYolu))
+{
+    <img src="@Model.FotografYolu" alt="@Model.Ad fotoğrafı" class="vk-hayvan-foto @(kucuk ? "vk-hayvan-foto-sm" : "")" loading="lazy" />
+}
+else
+{
+    <div class="vk-hayvan-foto vk-hayvan-foto-bos @(kucuk ? "vk-hayvan-foto-sm" : "")" role="img" aria-label="@Model.Ad (fotoğraf yok)">
+        <i class="bi @ikon" aria-hidden="true"></i>
+    </div>
+}

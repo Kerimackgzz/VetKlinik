@@ -109,3 +109,9 @@ body { background-color: var(--vk-bg); }
 
 /* Haftalık plan tablosu */
 .vk-plan input[type="time"] { min-width: 7rem; }
+
+/* Evcil hayvan fotoğrafı (kart üstü) */
+.vk-hayvan-foto { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-top-left-radius: .85rem; border-top-right-radius: .85rem; display: block; }
+.vk-hayvan-foto-bos { display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--vk-primary-light), #f0fdfa); color: var(--vk-primary); font-size: 3.5rem; }
+.vk-hayvan-foto-sm { width: 3rem; height: 3rem; aspect-ratio: auto; border-radius: 50%; font-size: 1.25rem; }
+#fotoOnizleme { max-height: 180px; border-radius: .5rem; }

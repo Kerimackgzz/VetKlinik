@@ -1,0 +1,79 @@
+@model EvcilHayvanFormViewModel
+@* Evcil hayvan ekleme/düzenleme ortak alanları. Fotoğraf için form enctype="multipart/form-data" olmalıdır. *@
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+<div class="row g-4">
+    <div class="col-lg-8">
+        @if (Model.Sahipler is not null && Model.Id == 0)
+        {
+            <div class="mb-3">
+                <label asp-for="SahipId" class="form-label"></label>
+                <select asp-for="SahipId" asp-items="Model.Sahipler" class="form-select" data-val="true" data-val-required="Hayvan sahibi seçiniz.">
+                    <option value="">Üye seçiniz</option>
+                </select>
+                <span asp-validation-for="SahipId"></span>
+            </div>
+        }
+        <div class="row">
+            <div class="col-sm-6 mb-3">
+                <label asp-for="Ad" class="form-label"></label>
+                <input asp-for="Ad" class="form-control" />
+                <span asp-validation-for="Ad"></span>
+            </div>
+            <div class="col-sm-6 mb-3">
+                <label asp-for="Cinsiyet" class="form-label"></label>
+                <select asp-for="Cinsiyet" asp-items="Html.GetEnumSelectList<Cinsiyet>()" class="form-select"></select>
+                <span asp-validation-for="Cinsiyet"></span>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-6 mb-3">
+                <label asp-for="Tur" class="form-label"></label>
+                <input asp-for="Tur" class="form-control" list="turListesi" placeholder="Kedi, Köpek..." />
+                <datalist id="turListesi">
+                    @foreach (var t in EvcilHayvanFormViewModel.Turler)
+                    {
+                        <option value="@t"></option>
+                    }
+                </datalist>
+                <span asp-validation-for="Tur"></span>
+            </div>
+            <div class="col-sm-6 mb-3">
+                <label asp-for="Irk" class="form-label"></label>
+                <input asp-for="Irk" class="form-control" />
+                <span asp-validation-for="Irk"></span>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-6 mb-3">
+                <label asp-for="DogumTarihi" class="form-label"></label>
+                <input asp-for="DogumTarihi" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" min="@DateTime.Today.AddYears(-60).ToString("yyyy-MM-dd")" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                <span asp-validation-for="DogumTarihi"></span>
+            </div>
+            <div class="col-sm-6 mb-3">
+                <label asp-for="Kilo" class="form-label"></label>
+                <div class="input-group">
+                    <input asp-for="Kilo" class="form-control" inputmode="decimal" placeholder="4,5" />
+                    <span class="input-group-text">kg</span>
+                </div>
+                <span asp-validation-for="Kilo"></span>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <label asp-for="Fotograf" class="form-label"></label>
+        <div class="mb-2">
+            <img id="fotoOnizleme" src="@Model.MevcutFotograf" alt="Fotoğraf önizleme"
+                 class="vk-hayvan-foto rounded @(string.IsNullOrEmpty(Model.MevcutFotograf) ? "d-none" : "")" />
+        </div>
+        <input asp-for="Fotograf" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp" id="fotoDosya" />
+        <div class="form-text">JPG, PNG veya WEBP · en fazla 2 MB (isteğe bağlı)</div>
+        <span asp-validation-for="Fotograf"></span>
+        @if (!string.IsNullOrEmpty(Model.MevcutFotograf))
+        {
+            <div class="form-check mt-2">
+                <input asp-for="FotografiKaldir" class="form-check-input" />
+                <label asp-for="FotografiKaldir" class="form-check-label"></label>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,118 @@
+@model EvcilHayvanDetayViewModel
+@{
+    var h = Model.Hayvan;
+    var t = Model.Takvim;
+    ViewData["Title"] = h.Ad;
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+}
+<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+    <h1 class="vk-section-title h3 mb-0">@h.Ad</h1>
+    <div>
+        <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@h.Id"><i class="bi bi-pencil" aria-hidden="true"></i> Düzenle</a>
+        <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@h.Id"><i class="bi bi-trash" aria-hidden="true"></i> Sil</a>
+        <a class="btn btn-outline-secondary" asp-action="Index">Listeye dön</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card vk-card">
+            <partial name="_HayvanFoto" model="h" />
+            <div class="card-body">
+                <dl class="row mb-0 small">
+                    <dt class="col-5">Türü</dt><dd class="col-7">@h.Tur</dd>
+                    <dt class="col-5">Irkı</dt><dd class="col-7">@h.Irk</dd>
+                    <dt class="col-5">Cinsiyet</dt><dd class="col-7">@h.Cinsiyet.GorunenAd()</dd>
+                    <dt class="col-5">Doğum Tarihi</dt><dd class="col-7">@h.DogumTarihi.ToString("d MMMM yyyy") (@h.Yas yaş)</dd>
+                    <dt class="col-5">Kilo</dt><dd class="col-7">@h.Kilo.ToString("0.##") kg</dd>
+                    @if (User.IsInRole(Roller.Admin))
+                    {
+                        <dt class="col-5">Sahibi</dt><dd class="col-7">@h.Sahip?.AdSoyad</dd>
+                    }
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card vk-card mb-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 mb-0"><i class="bi bi-shield-check text-primary" aria-hidden="true"></i> Aşı Takvimi</h2>
+                    <a class="btn btn-sm btn-primary" asp-controller="AsiKayitlari" asp-action="Create" asp-route-hayvanId="@h.Id"><i class="bi bi-plus-lg" aria-hidden="true"></i> Aşı Ekle</a>
+                </div>
+
+                @foreach (var a in t.Geciken)
+                {
+                    <div class="alert alert-danger py-2 mb-2">
+                        <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+                        <strong>@a.AsiAdi</strong> dozu gecikti: @a.SonrakiDozTarihi!.Value.ToString("d MMMM yyyy")
+                        (@(bugun.DayNumber - a.SonrakiDozTarihi.Value.DayNumber) gün önce)
+                    </div>
+                }
+                @foreach (var a in t.Yaklasan)
+                {
+                    var kalan = a.SonrakiDozTarihi!.Value.DayNumber - bugun.DayNumber;
+                    <div class="alert @(kalan <= 30 ? "alert-warning" : "alert-info") py-2 mb-2">
+                        <i class="bi bi-calendar-event" aria-hidden="true"></i>
+                        <strong>@a.AsiAdi</strong> sonraki doz: @a.SonrakiDozTarihi.Value.ToString("d MMMM yyyy")
+                        (@(kalan == 0 ? "bugün" : $"{kalan} gün sonra"))
+                    </div>
+                }
+
+                <h3 class="h6 text-muted mt-3">Aşı Geçmişi</h3>
+                @if (!t.Gecmis.Any())
+                {
+                    <p class="text-muted small mb-0">Henüz aşı kaydı yok.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm mb-0">
+                            <thead class="table-light"><tr><th scope="col">Aşı</th><th scope="col">Yapıldığı</th><th scope="col">Sonraki Doz</th><th scope="col">Not</th><th scope="col" class="text-end">İşlem</th></tr></thead>
+                            <tbody>
+                                @foreach (var a in t.Gecmis)
+                                {
+                                    <tr>
+                                        <td class="fw-semibold">@a.AsiAdi</td>
+                                        <td>@a.YapildigiTarih.ToString("dd.MM.yyyy")</td>
+                                        <td>@(a.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "—")</td>
+                                        <td class="small text-muted">@a.Notlar</td>
+                                        <td class="text-end text-nowrap">
+                                            <a class="btn btn-sm btn-outline-primary" asp-controller="AsiKayitlari" asp-action="Edit" asp-route-id="@a.Id" title="Düzenle"><i class="bi bi-pencil" aria-hidden="true"></i><span class="visually-hidden">Düzenle</span></a>
+                                            <a class="btn btn-sm btn-outline-danger" asp-controller="AsiKayitlari" asp-action="Delete" asp-route-id="@a.Id" title="Sil"><i class="bi bi-trash" aria-hidden="true"></i><span class="visually-hidden">Sil</span></a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="card vk-card">
+            <div class="card-body">
+                <h2 class="h5"><i class="bi bi-journal-medical text-primary" aria-hidden="true"></i> Randevu ve Muayene Geçmişi</h2>
+                @if (!h.Randevular.Any())
+                {
+                    <p class="text-muted small mb-0">Henüz randevu yok.</p>
+                }
+                @foreach (var r in h.Randevular.OrderByDescending(r => r.Baslangic))
+                {
+                    <div class="border-bottom py-2">
+                        <div class="d-flex justify-content-between">
+                            <span><strong>@r.Hizmet?.Ad</strong> · @r.Veteriner?.AdSoyad</span>
+                            <span><span class="badge @r.Durum.RozetSinifi()">@r.Durum.GorunenAd()</span></span>
+                        </div>
+                        <small class="text-muted">@r.Baslangic.ToString("d MMMM yyyy HH:mm")</small>
+                        @if (!string.IsNullOrEmpty(r.MuayeneNotu))
+                        {
+                            <p class="small mb-0 mt-1"><i class="bi bi-chat-left-text" aria-hidden="true"></i> @r.MuayeneNotu</p>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
