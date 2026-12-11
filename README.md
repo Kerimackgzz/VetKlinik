@@ -84,6 +84,17 @@ Testleri çalıştırmak için: `dotnet test`
 - Randevularda kullanılmış hizmet / hekim ve bağlı kaydı olan klinik silinemez, pasif yapılır (geçmiş korunur).
 - Formlarda hem istemci (jQuery Validation) hem sunucu (DataAnnotations + iş kuralları) doğrulaması vardır; mesajlar Türkçedir.
 
+### Üye (Hayvan Sahibi)
+- **Evcil hayvanlarım:** ekleme, listeleme, detay, düzenleme, silme; tür, ırk, doğum tarihi, kilo, cinsiyet ve isteğe bağlı fotoğraf
+- **Aşı kayıtları:** aşı adı, yapıldığı tarih, sonraki doz tarihi; hayvan detayında geçmiş, yaklaşan ve gecikmiş dozlar
+- **Aşı takvimi:** tüm hayvanların yaklaşan/gecikmiş aşıları tarih sırasıyla
+
+**Yetkilendirme ve güvenlik**
+- Üye yalnızca kendi hayvanlarını ve aşı kayıtlarını görür. Adres çubuğunda başka bir id yazılırsa **404** döner;
+  sahiplik kontrolü servis katmanında (`EvcilHayvanServisi`) tek yerde yapılır ve her POST'ta yeniden doğrulanır.
+- Fotoğraf yükleme: yalnızca JPG/PNG/WEBP, en fazla 2 MB, dosya imzası kontrolü, rastgele dosya adı, `nosniff` başlığı.
+- Randevusu olan hayvan silinemez (muayene geçmişi korunur).
+
 ## Veritabanı Modeli
 
 | Varlık | Açıklama |
