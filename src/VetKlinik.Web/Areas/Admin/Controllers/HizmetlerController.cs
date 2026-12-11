@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Web.Data;
+using VetKlinik.Web.Helpers;
 using VetKlinik.Web.Models.Entities;
 using VetKlinik.Web.Models.ViewModels;
 
@@ -119,8 +120,8 @@ public class HizmetlerController : Controller
     private async Task AyniIsimKontrolAsync(HizmetFormViewModel model)
     {
         var h = model.Hizmet;
-        var ad = (h.Ad ?? string.Empty).Trim().ToLower();
-        if (await _db.Hizmetler.AnyAsync(x => x.KlinikId == h.KlinikId && x.Ad.ToLower() == ad && x.Id != h.Id))
+        var isimler = await _db.Hizmetler.Where(x => x.KlinikId == h.KlinikId && x.Id != h.Id).Select(x => x.Ad).ToListAsync();
+        if (isimler.Any(i => Metin.AyniMi(i, h.Ad)))
             ModelState.AddModelError("Hizmet.Ad", "Bu klinikte aynı isimde bir hizmet zaten var.");
     }
 

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Web.Data;
+using VetKlinik.Web.Helpers;
 using VetKlinik.Web.Models.Entities;
 
 namespace VetKlinik.Web.Areas.Admin.Controllers;
@@ -77,8 +78,8 @@ public class UzmanliklarController : Controller
 
     private async Task AyniIsimKontrolAsync(Uzmanlik model)
     {
-        var ad = (model.Ad ?? string.Empty).Trim().ToLower();
-        if (await _db.Uzmanliklar.AnyAsync(u => u.Ad.ToLower() == ad && u.Id != model.Id))
+        var isimler = await _db.Uzmanliklar.Where(u => u.Id != model.Id).Select(u => u.Ad).ToListAsync();
+        if (isimler.Any(i => Metin.AyniMi(i, model.Ad)))
             ModelState.AddModelError(nameof(Uzmanlik.Ad), "Bu isimde bir uzmanlık zaten var.");
     }
 }

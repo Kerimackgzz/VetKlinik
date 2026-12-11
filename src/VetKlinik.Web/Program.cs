@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
 using Microsoft.Extensions.WebEncoders;
@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using VetKlinik.Web.Data;
 using VetKlinik.Web.Helpers;
 using VetKlinik.Web.Models.Entities;
+using VetKlinik.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -57,13 +58,20 @@ builder.Services.ConfigureApplicationCookie(options =>
     };
 });
 
+// ---------- Servis katmanı (MVC, REST API ve MCP aynı servisleri kullanır) ----------
+builder.Services.AddScoped<EvcilHayvanServisi>();
+builder.Services.AddScoped<FotografServisi>();
+
 // Tüm POST formlarında anti-forgery (CSRF) token kontrolü otomatik yapılır.
 builder.Services.AddControllersWithViews(o =>
 {
     o.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
 
-    // Boş bırakılamayan alanlar için Türkçe "zorunludur" mesajı.
-    o.ModelMetadataDetailsProviders.Add(new TurkceZorunluAlanSaglayici());
+    // Mesajı yazılmamış doğrulama kuralları için Türkçe mesajlar.
+    o.ModelMetadataDetailsProviders.Add(new TurkceDogrulamaMesajlari());
+
+    // decimal alanlar: "4,5" ve "4.5" ikisi de 4,5 olarak okunur.
+    o.ModelBinderProviders.Insert(0, new OndalikModelBinderProvider());
 
     // Model bağlama (ör. sayı alanına harf girilmesi) hata mesajları Türkçeleştirilir.
     var m = o.ModelBindingMessageProvider;
@@ -102,12 +110,19 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 // 404/403 gibi durumlarda Türkçe hata sayfası gösterilir; API ve MCP uçları ham durum kodunu döndürür.
 app.UseWhen(ctx => !ApiIstegiMi(ctx.Request), b => b.UseStatusCodePagesWithReExecute("/Home/Durum/{0}"));
+// Çalışma anında yüklenen dosyalar (evcil hayvan fotoğrafları) MapStaticAssets ile sunulmaz.
+app.UseStaticFiles(new StaticFileOptions
+{
+    // Tarayıcı dosya türünü tahmin etmeye çalışmasın (resim kılığındaki HTML çalıştırılamaz).
+    OnPrepareResponse = ctx => ctx.Context.Response.Headers["X-Content-Type-Options"] = "nosniff"
+});
 app.UseRouting();
 
 // Önce kimlik doğrulama (kim?), sonra yetkilendirme (ne yapabilir?).
 app.UseAuthentication();
 app.UseAuthorization();
 
+// Derleme anında bilinen dosyalar (css, js, kütüphaneler)
 app.MapStaticAssets();
 
 app.MapControllerRoute(
