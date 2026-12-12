@@ -1,0 +1,75 @@
+@model RandevuFormViewModel
+@*
+    Randevu formu. Hizmet ve tarih seçilince jQuery, /Randevular/UygunSaatler adresinden o gün boş olan
+    hekim ve saatleri getirir ve düğme olarak listeler. Düğmeye tıklamak hekim ve saat alanlarını doldurur.
+    Kullanıcı saati elle de yazabilir; uygun değilse sunucu nedenini açıklayarak uyarır.
+*@
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="mb-3">
+            <label asp-for="EvcilHayvanId" class="form-label"></label>
+            <select asp-for="EvcilHayvanId" asp-items="Model.Hayvanlar" class="form-select" id="rdvHayvan">
+                <option value="">Seçiniz</option>
+            </select>
+            <span asp-validation-for="EvcilHayvanId"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="HizmetId" class="form-label"></label>
+            <select asp-for="HizmetId" class="form-select" id="rdvHizmet">
+                <option value="">Seçiniz</option>
+                @foreach (var grup in Model.Hizmetler.GroupBy(h => h.Klinik?.Ad))
+                {
+                    <optgroup label="@grup.Key">
+                        @foreach (var h in grup)
+                        {
+                            <option value="@h.Id" selected="@(Model.HizmetId == h.Id)" data-sure="@h.SureDakika">@h.Ad — @h.SureDakika dk · @h.Ucret.ToString("C0")</option>
+                        }
+                    </optgroup>
+                }
+            </select>
+            <span asp-validation-for="HizmetId"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Tarih" class="form-label"></label>
+            <input asp-for="Tarih" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" id="rdvTarih"
+                   min="@DateTime.Today.ToString("yyyy-MM-dd")" max="@DateTime.Today.AddMonths(3).ToString("yyyy-MM-dd")" />
+            <span asp-validation-for="Tarih"></span>
+        </div>
+        <div class="row">
+            <div class="col-sm-7 mb-3">
+                <label asp-for="VeterinerId" class="form-label"></label>
+                <select asp-for="VeterinerId" class="form-select" id="rdvHekim">
+                    <option value="">Seçiniz</option>
+                    @foreach (var v in Model.Hekimler)
+                    {
+                        @* data-hizmetler: hekim listesini seçilen hizmete göre süzmek için *@
+                        <option value="@v.Id" selected="@(Model.VeterinerId == v.Id)" data-hizmetler="@string.Join(",", v.Hizmetler.Select(h => h.Id))">@v.AdSoyad</option>
+                    }
+                </select>
+                <span asp-validation-for="VeterinerId"></span>
+            </div>
+            <div class="col-sm-5 mb-3">
+                <label asp-for="Saat" class="form-label"></label>
+                <input asp-for="Saat" type="time" asp-format="{0:HH\:mm}" class="form-control" id="rdvSaat" step="300" />
+                <span asp-validation-for="Saat"></span>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label asp-for="SahipNotu" class="form-label"></label>
+            <textarea asp-for="SahipNotu" class="form-control" rows="2"></textarea>
+            <span asp-validation-for="SahipNotu"></span>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card bg-light border-0 h-100">
+            <div class="card-body">
+                <h2 class="h6"><i class="bi bi-clock-history" aria-hidden="true"></i> Uygun Saatler</h2>
+                <div id="uygunSaatler" class="small" aria-live="polite" data-url="@Url.Action("UygunSaatler", "Randevular")" data-randevu="@(Model.Id > 0 ? Model.Id : null)">
+                    <p class="text-muted mb-0">Hizmet ve tarih seçtiğinizde boş saatler burada listelenir.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

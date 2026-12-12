@@ -90,6 +90,8 @@ public class HesapController : Controller
     {
         if (await _userManager.IsInRoleAsync(user, Roller.Admin))
             return RedirectToAction("Index", "Panel", new { area = "Admin" });
+        if (await _userManager.IsInRoleAsync(user, Roller.Veteriner))
+            return RedirectToAction("Index", "VeterinerPanel");
         return RedirectToAction("Index", "Home");
     }
 }

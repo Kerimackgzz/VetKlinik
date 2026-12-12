@@ -1,0 +1,59 @@
+@model VeterinerPanelViewModel
+@{
+    ViewData["Title"] = "Veteriner Paneli";
+}
+<div class="mb-4">
+    <h1 class="vk-section-title h3 mb-1">Veteriner Paneli</h1>
+    @if (Model.Hekim is not null)
+    {
+        <span class="text-muted">@Model.Hekim.Unvan @Model.Hekim.AdSoyad · @Model.Hekim.Klinik?.Ad</span>
+    }
+    else
+    {
+        <div class="alert alert-warning mt-2">Hesabınız henüz bir hekim kaydına bağlanmamış. Lütfen yönetici ile iletişime geçin.</div>
+    }
+</div>
+
+@{
+    var bolumler = new (string Baslik, string Ikon, List<Randevu> Liste, string Bos)[]
+    {
+        ("Onay Bekleyen Randevular", "bi-hourglass-split", Model.Bekleyenler, "Onay bekleyen randevu yok."),
+        ("Bugünkü Randevular", "bi-calendar-day", Model.Bugun, "Bugün randevu yok."),
+        ("Yaklaşan Onaylı Randevular", "bi-calendar-week", Model.Yaklasan, "Yaklaşan randevu yok."),
+        ("Geçmiş Randevular", "bi-clock-history", Model.Gecmis, "Geçmiş randevu yok.")
+    };
+}
+<div class="row g-4">
+    @foreach (var b in bolumler)
+    {
+        <div class="col-xl-6">
+            <div class="card vk-card h-100">
+                <div class="card-body">
+                    <h2 class="h6"><i class="bi @b.Ikon text-primary" aria-hidden="true"></i> @b.Baslik <span class="badge text-bg-light border">@b.Liste.Count</span></h2>
+                    @if (!b.Liste.Any())
+                    {
+                        <p class="text-muted small mb-0">@b.Bos</p>
+                    }
+                    <div class="list-group list-group-flush">
+                        @foreach (var r in b.Liste)
+                        {
+                            <a class="list-group-item list-group-item-action px-0" asp-action="Details" asp-route-id="@r.Id">
+                                <div class="d-flex justify-content-between">
+                                    <span><strong>@r.Baslangic.ToString("dd.MM HH:mm")</strong> · @r.EvcilHayvan?.Ad <small class="text-muted">(@r.EvcilHayvan?.Tur)</small></span>
+                                    <span>
+                                        @if (r.Durum == RandevuDurumu.Bekliyor && r.Baslangic < DateTime.Now)
+                                        {
+                                            <span class="badge text-bg-secondary">Saati geçti</span>
+                                        }
+                                        <span class="badge @r.Durum.RozetSinifi()">@r.Durum.GorunenAd()</span>
+                                    </span>
+                                </div>
+                                <small class="text-muted">@r.Hizmet?.Ad · @r.SureDakika dk · @r.EvcilHayvan?.Sahip?.AdSoyad</small>
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

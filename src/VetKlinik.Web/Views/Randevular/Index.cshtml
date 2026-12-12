@@ -1,0 +1,45 @@
+@model List<Randevu>
+@{
+    ViewData["Title"] = "Randevularım";
+    RandevuDurumu? secili = ViewBag.Durum;
+}
+<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+    <h1 class="vk-section-title h3 mb-0">Randevularım</h1>
+    <a class="btn btn-primary" asp-action="Create"><i class="bi bi-calendar-plus" aria-hidden="true"></i> Randevu Al</a>
+</div>
+
+@* Duruma göre filtre *@
+<ul class="nav nav-pills mb-3 flex-wrap">
+    <li class="nav-item"><a class="nav-link @(secili is null ? "active" : "")" asp-action="Index">Tümü</a></li>
+    @foreach (var d in Enum.GetValues<RandevuDurumu>())
+    {
+        <li class="nav-item"><a class="nav-link @(secili == d ? "active" : "")" asp-action="Index" asp-route-durum="@d">@d.GorunenAd()</a></li>
+    }
+</ul>
+
+<div class="card vk-card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr><th scope="col">Tarih</th><th scope="col">Hayvan</th><th scope="col">Hizmet</th><th scope="col">Hekim</th><th scope="col">Durum</th><th scope="col"></th></tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="6" class="text-center text-muted py-4">Randevu bulunamadı.</td></tr>
+                }
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td class="text-nowrap">@r.Baslangic.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@r.EvcilHayvan?.Ad</td>
+                        <td>@r.Hizmet?.Ad</td>
+                        <td>@r.Veteriner?.AdSoyad</td>
+                        <td><span class="badge @r.Durum.RozetSinifi()">@r.Durum.GorunenAd()</span></td>
+                        <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@r.Id">Detay</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

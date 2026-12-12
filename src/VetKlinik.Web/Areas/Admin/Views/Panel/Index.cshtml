@@ -13,6 +13,13 @@
     };
 }
 <h1 class="vk-section-title h3 mb-4">Admin Paneli</h1>
+@if (Model.BekleyenRandevuSayisi > 0)
+{
+    <div class="alert alert-warning d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-hourglass-split" aria-hidden="true"></i> Onay bekleyen <strong>@Model.BekleyenRandevuSayisi</strong> randevu var.</span>
+        <a class="btn btn-sm btn-warning" asp-controller="Randevular" asp-action="Index" asp-route-durum="Bekliyor">İncele</a>
+    </div>
+}
 <div class="row g-3">
     @foreach (var k in kartlar)
     {

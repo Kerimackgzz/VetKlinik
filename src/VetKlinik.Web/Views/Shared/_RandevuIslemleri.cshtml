@@ -1,0 +1,59 @@
+@model RandevuIslemViewModel
+@*
+    Onayla / Reddet / Muayene notu formları (veteriner paneli ve admin panelinde ortak).
+    Formlar, sayfanın ait olduğu controller'a (VeterinerPanel veya Admin/Randevular) gönderilir.
+*@
+@{
+    var r = Model.Randevu;
+}
+@if (r.Durum == RandevuDurumu.Bekliyor)
+{
+    <div class="card vk-card mb-4 border-warning">
+        <div class="card-body">
+            <h2 class="h6"><i class="bi bi-hourglass-split" aria-hidden="true"></i> Onay Bekliyor</h2>
+            <div class="d-flex flex-wrap gap-2 align-items-start">
+                <form asp-action="Onayla" asp-route-id="@r.Id" method="post">
+                    <button type="submit" class="btn btn-success"><i class="bi bi-check-circle" aria-hidden="true"></i> Onayla</button>
+                </form>
+                <button class="btn btn-outline-danger" type="button" data-bs-toggle="collapse" data-bs-target="#redFormu" aria-expanded="false" aria-controls="redFormu">
+                    <i class="bi bi-x-circle" aria-hidden="true"></i> Reddet
+                </button>
+            </div>
+            <div class="collapse mt-3" id="redFormu">
+                <form asp-action="Reddet" asp-route-id="@r.Id" method="post" class="vk-red-formu">
+                    <label for="redNedeni" class="form-label">Red nedeni</label>
+                    <textarea id="redNedeni" name="redNedeni" class="form-control mb-2" rows="2" maxlength="300" required
+                              placeholder="Örn. Hekim o gün izinli, lütfen başka bir saat seçiniz."></textarea>
+                    <button type="submit" class="btn btn-danger">Reddet</button>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+else if (r.Durum is RandevuDurumu.Onaylandi or RandevuDurumu.Tamamlandi)
+{
+    <div class="card vk-card mb-4">
+        <div class="card-body">
+            <h2 class="h6"><i class="bi bi-journal-medical" aria-hidden="true"></i> @(r.Durum == RandevuDurumu.Tamamlandi ? "Muayene Notunu Güncelle" : "Muayeneyi Tamamla")</h2>
+            <form asp-action="Tamamla" asp-route-id="@r.Id" method="post">
+                <label asp-for="MuayeneNotu" class="form-label visually-hidden"></label>
+                <textarea asp-for="MuayeneNotu" class="form-control mb-2" rows="5" required maxlength="4000"
+                          placeholder="Bulgular, tanı, uygulanan tedavi, öneriler..."></textarea>
+                <span asp-validation-for="MuayeneNotu"></span>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-save" aria-hidden="true"></i> Kaydet@(r.Durum == RandevuDurumu.Onaylandi ? " ve Tamamla" : "")</button>
+            </form>
+            @if (r.Durum == RandevuDurumu.Onaylandi)
+            {
+                <hr />
+                <button class="btn btn-sm btn-outline-danger" type="button" data-bs-toggle="collapse" data-bs-target="#redFormu" aria-expanded="false" aria-controls="redFormu">Randevuyu iptal et / reddet</button>
+                <div class="collapse mt-2" id="redFormu">
+                    <form asp-action="Reddet" asp-route-id="@r.Id" method="post">
+                        <label for="redNedeni" class="form-label">Red nedeni</label>
+                        <textarea id="redNedeni" name="redNedeni" class="form-control mb-2" rows="2" maxlength="300" required></textarea>
+                        <button type="submit" class="btn btn-danger btn-sm">Reddet</button>
+                    </form>
+                </div>
+            }
+        </div>
+    </div>
+}

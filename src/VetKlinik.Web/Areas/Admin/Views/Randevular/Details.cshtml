@@ -1,0 +1,16 @@
+@model RandevuIslemViewModel
+@{
+    ViewData["Title"] = "Randevu Detayı";
+}
+<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+    <h1 class="vk-section-title h3 mb-0">Randevu Detayı</h1>
+    <div>
+        @if (Model.Randevu.Durum != RandevuDurumu.Tamamlandi)
+        {
+            <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Randevu.Id"><i class="bi bi-trash" aria-hidden="true"></i> Sil</a>
+        }
+        <a class="btn btn-outline-secondary" asp-action="Index">Listeye dön</a>
+    </div>
+</div>
+<partial name="_RandevuOzet" model="Model.Randevu" />
+<partial name="_RandevuIslemleri" model="Model" />

@@ -56,4 +56,69 @@ $(function () {
         var ay = String(t.getMonth() + 1).padStart(2, '0'), gun = String(t.getDate()).padStart(2, '0');
         $('#SonrakiDozTarihi').val(t.getFullYear() + '-' + ay + '-' + gun).trigger('change');
     });
+
+    // ---- Onay isteyen formlar (ör. randevu iptali) ----
+    $('form.vk-onay-iste').on('submit', function (e) {
+        if (!window.confirm($(this).data('onay-mesaji'))) e.preventDefault();
+    });
+
+    // ---- Randevu formu: hekim listesini hizmete göre süz, uygun saatleri AJAX ile getir ----
+    var $hizmet = $('#rdvHizmet'), $tarih = $('#rdvTarih'), $hekim = $('#rdvHekim'), $saat = $('#rdvSaat'), $liste = $('#uygunSaatler');
+
+    function hekimleriSuz() {
+        var hizmetId = $hizmet.val();
+        $hekim.find('option[data-hizmetler]').each(function () {
+            var verebilir = !hizmetId || String($(this).data('hizmetler')).split(',').indexOf(hizmetId) >= 0;
+            $(this).prop('hidden', !verebilir).prop('disabled', !verebilir);
+        });
+        if ($hekim.find('option:selected').prop('disabled')) $hekim.val('');
+    }
+
+    function saatSecildi($dugme) {
+        $liste.find('.vk-slot').removeClass('active').attr('aria-pressed', 'false');
+        $dugme.addClass('active').attr('aria-pressed', 'true');
+        $hekim.val(String($dugme.data('hekim'))).trigger('change');
+        $saat.val($dugme.data('saat')).trigger('change');
+    }
+
+    function uygunSaatleriGetir() {
+        var hizmetId = $hizmet.val(), tarih = $tarih.val();
+        if (!hizmetId || !tarih) return;
+        $liste.html('<p class="text-muted mb-0"><span class="spinner-border spinner-border-sm"></span> Yükleniyor...</p>');
+
+        var parametreler = { hizmetId: hizmetId, tarih: tarih, evcilHayvanId: $('#rdvHayvan').val() || '' };
+        if ($liste.data('randevu')) parametreler.randevuId = $liste.data('randevu');
+        $.getJSON($liste.data('url'), parametreler)
+            .done(function (hekimler) {
+                $liste.empty();
+                if (!hekimler.length) {
+                    $liste.append($('<p class="text-muted mb-0">').text('Bu gün için uygun saat bulunamadı. Başka bir gün deneyiniz.'));
+                    return;
+                }
+                $.each(hekimler, function (_, h) {
+                    var $blok = $('<div class="mb-3">');
+                    $blok.append($('<div class="fw-semibold mb-1">').text((h.unvan ? h.unvan + ' ' : '') + h.adSoyad));
+                    var $saatler = $('<div class="d-flex flex-wrap gap-1">');
+                    $.each(h.saatler, function (_, s) {
+                        // .text() kullanılır: sunucudan gelen veri HTML olarak yorumlanmaz
+                        $('<button type="button" class="btn btn-sm btn-outline-primary vk-slot" aria-pressed="false">')
+                            .text(s).data('hekim', h.veterinerId).data('saat', s)
+                            .on('click', function () { saatSecildi($(this)); })
+                            .appendTo($saatler);
+                    });
+                    $liste.append($blok.append($saatler));
+                });
+            })
+            .fail(function () {
+                $liste.html('<p class="text-danger mb-0">Uygun saatler yüklenemedi.</p>');
+            });
+    }
+
+    if ($hizmet.length) {
+        hekimleriSuz();
+        uygunSaatleriGetir();
+        $hizmet.on('change', function () { hekimleriSuz(); uygunSaatleriGetir(); });
+        $tarih.on('change', uygunSaatleriGetir);
+        $('#rdvHayvan').on('change', uygunSaatleriGetir);
+    }
 });

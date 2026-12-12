@@ -93,7 +93,13 @@
 
         <div class="card vk-card">
             <div class="card-body">
-                <h2 class="h5"><i class="bi bi-journal-medical text-primary" aria-hidden="true"></i> Randevu ve Muayene Geçmişi</h2>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h2 class="h5 mb-0"><i class="bi bi-journal-medical text-primary" aria-hidden="true"></i> Randevu ve Muayene Geçmişi</h2>
+                    @if (User.IsInRole(Roller.Uye))
+                    {
+                        <a class="btn btn-sm btn-primary" asp-controller="Randevular" asp-action="Create" asp-route-hayvanId="@h.Id"><i class="bi bi-calendar-plus" aria-hidden="true"></i> Randevu Al</a>
+                    }
+                </div>
                 @if (!h.Randevular.Any())
                 {
                     <p class="text-muted small mb-0">Henüz randevu yok.</p>

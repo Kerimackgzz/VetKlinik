@@ -1,0 +1,44 @@
+@model Randevu
+@* Randevu detay kartı: üye, veteriner ve admin sayfalarında ortak kullanılır. *@
+<div class="card vk-card mb-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+            <div>
+                <h2 class="h5 mb-1">@Model.Hizmet?.Ad</h2>
+                <div class="text-muted"><i class="bi bi-calendar-event" aria-hidden="true"></i> @Model.Baslangic.ToString("d MMMM yyyy dddd, HH:mm") – @Model.Bitis.ToString("HH:mm")</div>
+            </div>
+            <span class="badge fs-6 @Model.Durum.RozetSinifi()">@Model.Durum.GorunenAd()</span>
+        </div>
+        <dl class="row mb-0">
+            <dt class="col-sm-4">Evcil Hayvan</dt>
+            <dd class="col-sm-8">@Model.EvcilHayvan?.Ad <small class="text-muted">(@Model.EvcilHayvan?.Tur, @Model.EvcilHayvan?.Irk)</small></dd>
+            <dt class="col-sm-4">Hayvan Sahibi</dt>
+            <dd class="col-sm-8">@Model.EvcilHayvan?.Sahip?.AdSoyad <small class="text-muted">@Model.EvcilHayvan?.Sahip?.PhoneNumber</small></dd>
+            <dt class="col-sm-4">Veteriner Hekim</dt>
+            <dd class="col-sm-8">@Model.Veteriner?.Unvan @Model.Veteriner?.AdSoyad</dd>
+            <dt class="col-sm-4">Klinik</dt>
+            <dd class="col-sm-8">@Model.Veteriner?.Klinik?.Ad</dd>
+            <dt class="col-sm-4">Süre / Ücret</dt>
+            <dd class="col-sm-8">@Model.SureDakika dk · @Model.Ucret.ToString("C2")</dd>
+            @if (!string.IsNullOrEmpty(Model.SahipNotu))
+            {
+                <dt class="col-sm-4">Sahip Notu</dt>
+                <dd class="col-sm-8">@Model.SahipNotu</dd>
+            }
+            @if (!string.IsNullOrEmpty(Model.RedNedeni))
+            {
+                <dt class="col-sm-4 text-danger">Red Nedeni</dt>
+                <dd class="col-sm-8 text-danger">@Model.RedNedeni</dd>
+            }
+            <dt class="col-sm-4">Oluşturulma</dt>
+            <dd class="col-sm-8 small text-muted">@Model.OlusturmaTarihi.ToString("dd.MM.yyyy HH:mm")</dd>
+        </dl>
+        @if (!string.IsNullOrEmpty(Model.MuayeneNotu))
+        {
+            <div class="alert alert-primary mt-3 mb-0">
+                <h3 class="h6"><i class="bi bi-journal-medical" aria-hidden="true"></i> Muayene Notu</h3>
+                <p class="mb-0" style="white-space: pre-line">@Model.MuayeneNotu</p>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,60 @@
+@model List<Randevu>
+@{
+    ViewData["Title"] = "Randevular";
+    RandevuDurumu? durum = ViewBag.Durum;
+    DateOnly? tarih = ViewBag.Tarih;
+}
+<h1 class="vk-section-title h3 mb-3">Randevular</h1>
+
+@* Durum, hekim ve tarihe göre filtreleme *@
+<form method="get" class="row g-2 mb-3" role="search">
+    <div class="col-md-3">
+        <label for="durum" class="visually-hidden">Durum</label>
+        <select id="durum" name="durum" class="form-select">
+            <option value="">Tüm durumlar</option>
+            @foreach (var d in Enum.GetValues<RandevuDurumu>())
+            {
+                <option value="@d" selected="@(durum == d)">@d.GorunenAd()</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-4">
+        <label for="veterinerId" class="visually-hidden">Hekim</label>
+        <select id="veterinerId" name="veterinerId" class="form-select" asp-items="ViewBag.Hekimler"><option value="">Tüm hekimler</option></select>
+    </div>
+    <div class="col-md-3">
+        <label for="tarih" class="visually-hidden">Tarih</label>
+        <input id="tarih" name="tarih" type="date" class="form-control" value="@tarih?.ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="col-md-2 d-grid">
+        <button class="btn btn-outline-primary" type="submit"><i class="bi bi-funnel" aria-hidden="true"></i> Filtrele</button>
+    </div>
+</form>
+
+<div class="card vk-card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr><th scope="col">Tarih</th><th scope="col">Hayvan / Sahip</th><th scope="col">Hizmet</th><th scope="col">Hekim</th><th scope="col" class="text-end">Ücret</th><th scope="col">Durum</th><th scope="col"></th></tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-4">Randevu bulunamadı.</td></tr>
+                }
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td class="text-nowrap">@r.Baslangic.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@r.EvcilHayvan?.Ad <small class="text-muted d-block">@r.EvcilHayvan?.Sahip?.AdSoyad</small></td>
+                        <td>@r.Hizmet?.Ad</td>
+                        <td>@r.Veteriner?.AdSoyad</td>
+                        <td class="text-end text-nowrap">@r.Ucret.ToString("C0")</td>
+                        <td><span class="badge @r.Durum.RozetSinifi()">@r.Durum.GorunenAd()</span></td>
+                        <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@r.Id">Detay</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

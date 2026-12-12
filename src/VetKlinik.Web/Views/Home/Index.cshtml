@@ -12,6 +12,10 @@
                 Evcil hayvanlarınızın aşı takvimini, muayene geçmişini ve randevularını tek bir yerden yönetin.
                 Uzman veteriner hekimlerimizin müsait saatlerine anında randevu alın.
             </p>
+            @if (User.IsInRole(Roller.Uye))
+            {
+                <a class="btn btn-warning btn-lg" asp-controller="Randevular" asp-action="Create"><i class="bi bi-calendar-plus" aria-hidden="true"></i> Randevu Al</a>
+            }
             @if (User.Identity?.IsAuthenticated != true)
             {
                 <a class="btn btn-warning btn-lg me-2" asp-controller="Hesap" asp-action="Kayit"><i class="bi bi-person-plus"></i> Hemen Üye Ol</a>

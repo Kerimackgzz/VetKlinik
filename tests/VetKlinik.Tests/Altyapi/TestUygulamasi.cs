@@ -2,6 +2,8 @@ using System.Net;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
 
 namespace VetKlinik.Tests.Altyapi;
@@ -17,11 +19,15 @@ public class TestUygulamasi : WebApplicationFactory<Program>
     public const string UyeEmail = "uye@vetklinik.com";
     public const string VeterinerEmail = "ayse.yilmaz@vetklinik.com";
 
+    /// <summary>Uygulamanın "şimdi"si; testler zamanı ileri alabilir (ör. randevu saati geldi).</summary>
+    public AyarlanabilirSaat Saat { get; } = new();
+
     private readonly string _dbYolu = Path.Combine(Path.GetTempPath(), $"vetklinik-test-{Guid.NewGuid():N}.db");
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Development");
+        builder.ConfigureTestServices(s => s.AddSingleton<TimeProvider>(Saat));
         builder.ConfigureAppConfiguration((_, config) =>
         {
             config.AddInMemoryCollection(new Dictionary<string, string?>
@@ -54,6 +60,18 @@ public class TestUygulamasi : WebApplicationFactory<Program>
         foreach (var dosya in new[] { _dbYolu, _dbYolu + "-shm", _dbYolu + "-wal" })
             try { File.Delete(dosya); } catch (IOException) { }
     }
+}
+
+/// <summary>Gerçek saate eklenen bir kayma ile çalışan saat.</summary>
+public class AyarlanabilirSaat : TimeProvider
+{
+    public TimeSpan Kayma { get; set; }
+    public override DateTimeOffset GetUtcNow() => base.GetUtcNow() + Kayma;
+    public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Local;
+
+    /// <summary>Saati verilen yerel zamana getirir.</summary>
+    public void Ayarla(DateTime yerelZaman) => Kayma = yerelZaman - DateTime.Now;
+    public void Sifirla() => Kayma = TimeSpan.Zero;
 }
 
 public static partial class HttpIstemciUzantilari
