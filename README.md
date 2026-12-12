@@ -95,6 +95,20 @@ Testleri çalıştırmak için: `dotnet test`
 - Fotoğraf yükleme: yalnızca JPG/PNG/WEBP, en fazla 2 MB, dosya imzası kontrolü, rastgele dosya adı, `nosniff` başlığı.
 - Randevusu olan hayvan silinemez (muayene geçmişi korunur).
 
+### Randevu Sistemi
+- **Randevu alma (Üye):** evcil hayvan, hizmet ve tarih seçilir; o gün boş olan hekim ve saatler jQuery/AJAX ile
+  düğme olarak listelenir. Saat elle de girilebilir; uygun değilse sistem nedenini açıklayarak uyarır.
+- **Çakışma kontrolü:** randevu `[başlangıç, başlangıç + hizmet süresi)` aralığı hekimin müsaitliğine ve kliniğin
+  çalışma saatine sığmalı; hekimin ve hayvanın diğer aktif randevularıyla kesişmemelidir.
+  Örnek uyarı: *"Ayşe Yılmaz 10:00–12:00 arasında başka bir randevuda. Seçtiğiniz aralık: 11:30–12:00."*
+- **Onay mekanizması:** randevu **Bekliyor** durumunda oluşur; Admin veya ilgili veteriner **onaylar / reddeder**
+  (red nedeni zorunlu). Üye onay beklerken randevusunu değiştirebilir, saati gelmeden iptal edebilir.
+- **Veteriner paneli:** hekim yalnızca kendi randevularını görür; hastanın aşı geçmişi ve önceki muayeneleri
+  eşliğinde **muayene notu** girer ve randevuyu tamamlar.
+- **Saklanan bilgiler:** hizmet, süre, ücret (randevu anındaki değerler), hekim, evcil hayvan, tarih/saat, durum, notlar.
+- Tüm kurallar tek bir serviste (`Services/RandevuServisi.cs`) yer alır; MVC sayfaları, REST API ve MCP araçları bu servisi kullanır.
+  Aynı saate eş zamanlı iki istek gelirse yalnızca biri kabul edilir (kontrol ve kayıt tek seferde yapılır).
+
 ## Veritabanı Modeli
 
 | Varlık | Açıklama |
