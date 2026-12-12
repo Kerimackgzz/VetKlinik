@@ -61,6 +61,8 @@ builder.Services.ConfigureApplicationCookie(options =>
 // ---------- Servis katmanı (MVC, REST API ve MCP aynı servisleri kullanır) ----------
 builder.Services.AddScoped<EvcilHayvanServisi>();
 builder.Services.AddScoped<FotografServisi>();
+builder.Services.AddScoped<RandevuServisi>();
+builder.Services.AddSingleton(TimeProvider.System);   // şimdiki zaman (testlerde değiştirilebilir)
 
 // Tüm POST formlarında anti-forgery (CSRF) token kontrolü otomatik yapılır.
 builder.Services.AddControllersWithViews(o =>
