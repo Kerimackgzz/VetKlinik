@@ -21,7 +21,8 @@ diye sorulduğunda cevap doğrudan bu uygulamadan alınır.
 
 - ASP.NET Core MVC (.NET 10), C#
 - Entity Framework Core 10 (Code First, Migration), LINQ — SQLite
-- ASP.NET Core Identity (rol bazlı yetkilendirme)
+- ASP.NET Core Identity (rol bazlı yetkilendirme) + kişisel API anahtarı (Bearer)
+- ModelContextProtocol.AspNetCore 2.4.1 (MCP C# SDK)
 - Bootstrap 5, Bootstrap Icons, HTML5, CSS3, JavaScript, jQuery (+ jQuery Validation)
 - xUnit + `Microsoft.AspNetCore.Mvc.Testing` (entegrasyon testleri)
 
@@ -30,12 +31,16 @@ diye sorulduğunda cevap doğrudan bu uygulamadan alınır.
 ```
 VetKlinik/
 ├── src/VetKlinik.Web/
+│   ├── Api/                  # DTO'lar, API anahtarı doğrulama
 │   ├── Areas/Admin/          # Admin paneli (yalnızca Admin rolü)
 │   ├── Controllers/          # MVC denetleyicileri
+│   ├── Controllers/Api/      # REST API denetleyicileri
+│   ├── Mcp/                  # MCP araçları
 │   ├── Data/                 # DbContext, migration'lar, seed, roller
 │   ├── Helpers/              # Görünüm yardımcıları
 │   ├── Models/Entities/      # Veritabanı varlıkları
 │   ├── Models/ViewModels/    # Form ve sayfa modelleri
+│   ├── Services/             # İş kuralları (MVC, API ve MCP ortak kullanır)
 │   ├── Views/                # Razor görünümleri
 │   └── wwwroot/              # CSS, JS, kütüphaneler
 └── tests/VetKlinik.Tests/    # Entegrasyon testleri
@@ -108,6 +113,92 @@ Testleri çalıştırmak için: `dotnet test`
 - **Saklanan bilgiler:** hizmet, süre, ücret (randevu anındaki değerler), hekim, evcil hayvan, tarih/saat, durum, notlar.
 - Tüm kurallar tek bir serviste (`Services/RandevuServisi.cs`) yer alır; MVC sayfaları, REST API ve MCP araçları bu servisi kullanır.
   Aynı saate eş zamanlı iki istek gelirse yalnızca biri kabul edilir (kontrol ve kayıt tek seferde yapılır).
+
+## REST API
+
+Tüm uçlar entity yerine **DTO** döndürür; filtreleme **LINQ** sorgularıyla veritabanında yapılır.
+Kimlik doğrulama: okuma uçlarında tarayıcı oturumu veya API anahtarı, yazma uçlarında **yalnızca API anahtarı**
+(`Authorization: Bearer vk_...`). Anahtar, giriş yaptıktan sonra sağ üstteki menüden **API / MCP Anahtarım** sayfasında oluşturulur.
+
+| Metot | Uç | Açıklama | Yetki | Durum kodları |
+|---|---|---|---|---|
+| GET | `/api/hizmetler?klinikId=` | Randevuya açık hizmetler | Herkes | 200 |
+| GET | `/api/veterinerler?uzmanlik=&hizmetId=&klinikId=` | Tüm veteriner hekimler (filtreli) | Herkes | 200 |
+| GET | `/api/veterinerler/{id}` | Hekim detayı | Herkes | 200, 404 |
+| GET | `/api/veterinerler/uygun?hizmetId=&tarih=yyyy-MM-dd` | Belirli tarihte, seçilen hizmet için uygun hekimler ve boş saatler | Herkes | 200, 400, 404 |
+| GET | `/api/evcilhayvanlar?tur=` | Kullanıcının hayvanları | Üye | 200, 401 |
+| GET | `/api/evcilhayvanlar/{id}/asilar` | Aşı geçmişi, yaklaşan ve gecikmiş dozlar | Sahibi | 200, 401, 404 |
+| GET | `/api/randevular?durum=&tarih=` | Kullanıcının randevuları | Giriş | 200, 401 |
+| GET | `/api/randevular/{id}` | Randevu detayı | Sahibi / hekim / admin | 200, 401, 404 |
+| POST | `/api/randevular` | Randevu oluştur ("Bekliyor") | API anahtarı | 201 + `Location`, 400, 401 |
+| POST | `/api/randevular/{id}/iptal` | Randevu iptali | API anahtarı | 200, 400, 401, 404 |
+| GET | `/api/raporlar/hizmetler?baslangic=&bitis=` | Hizmet türüne göre randevu sayısı ve ciro | Admin | 200, 400, 401, 403 |
+
+**Örnek istek — bir evcil hayvanın aşı geçmişi ve yaklaşan aşıları**
+
+```http
+GET /api/evcilhayvanlar/1/asilar
+Authorization: Bearer vk_...
+```
+
+```json
+{
+  "evcilHayvanId": 1,
+  "hayvanAdi": "Pamuk",
+  "gecmis": [
+    { "id": 3, "asiAdi": "İç Parazit", "yapildigiTarih": "2026-10-13", "sonrakiDozTarihi": "2026-12-23", "notlar": null },
+    { "id": 2, "asiAdi": "Kuduz", "yapildigiTarih": "2026-07-13", "sonrakiDozTarihi": "2027-07-13", "notlar": null },
+    { "id": 1, "asiAdi": "Karma Aşı", "yapildigiTarih": "2026-01-13", "sonrakiDozTarihi": "2027-01-13", "notlar": null }
+  ],
+  "yaklasanDozlar": [
+    { "id": 3, "asiAdi": "İç Parazit", "yapildigiTarih": "2026-10-13", "sonrakiDozTarihi": "2026-12-23", "notlar": null },
+    { "id": 1, "asiAdi": "Karma Aşı", "yapildigiTarih": "2026-01-13", "sonrakiDozTarihi": "2027-01-13", "notlar": null },
+    { "id": 2, "asiAdi": "Kuduz", "yapildigiTarih": "2026-07-13", "sonrakiDozTarihi": "2027-07-13", "notlar": null }
+  ],
+  "gecikmisDozlar": []
+}
+```
+
+**Örnek istek — randevu oluşturma (çakışma durumunda 400)**
+
+```http
+POST /api/randevular
+Authorization: Bearer vk_...
+Content-Type: application/json
+
+{ "evcilHayvanId": 1, "hizmetId": 1, "veterinerId": 1, "baslangic": "2026-12-21T10:30:00", "sahipNotu": "Öksürük" }
+```
+
+```json
+{
+  "title": "One or more validation errors occurred.",
+  "status": 400,
+  "errors": {
+    "randevu": [ "Ayşe Yılmaz 10:00–12:00 arasında başka bir randevuda. Seçtiğiniz aralık: 10:30–11:00." ]
+  }
+}
+```
+
+## MCP Sunucusu (Model Context Protocol)
+
+Uygulama, `/mcp` adresinde (Streamable HTTP) bir MCP sunucusu sunar (`ModelContextProtocol.AspNetCore`).
+Bir yapay zekâ asistanı bu araçları çağırarak klinik verisine **kullanıcı adına** erişir.
+
+| Araç | Parametreler | Açıklama |
+|---|---|---|
+| `hizmetleri_listele` | — | Randevu alınabilen hizmetler (id, süre, ücret) |
+| `hayvanlarim` | — | Kullanıcının evcil hayvanları |
+| `uygun_saatler` | `hizmetId`, `tarih` | O gün boş olan hekimler ve saatler |
+| `asi_takvimi` | `hayvanAdi` | Hayvanın geçmiş, yaklaşan ve gecikmiş aşıları |
+| `randevu_olustur` | `hayvanAdi`, `hizmetId`, `veterinerId`, `tarih`, `saat`, `not?` | **Veri yazar:** "Bekliyor" durumunda randevu oluşturur; uygun değilse nedenini açıklar |
+
+- **Yetkilendirme:** `/mcp` ucu yalnızca geçerli API anahtarıyla çağrılabilir (anahtarsız istek **401**).
+  Araçlar isteği yapan kullanıcının verisini döndürür; başka bir üye "Pamuk"u sorduğunda *bulunamadı* cevabı alır.
+- **Ortak servis katmanı:** araçlar MVC sayfaları ve REST API ile aynı `RandevuServisi` ve `EvcilHayvanServisi`
+  sınıflarını kullanır; iş kuralları tek yerdedir.
+- **Bağlantı:** VS Code (`.vscode/mcp.json`), Claude Desktop ve MCP Inspector için hazır ayarlar uygulamadaki
+  *API / MCP Anahtarım* sayfasında gösterilir. Test için: `npx @modelcontextprotocol/inspector`
+  → Transport *Streamable HTTP*, URL `http://localhost:5298/mcp`, başlık `Authorization: Bearer vk_...`.
 
 ## Veritabanı Modeli
 
