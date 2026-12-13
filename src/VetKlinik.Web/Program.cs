@@ -6,9 +6,11 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using VetKlinik.Web.Api;
 using VetKlinik.Web.Data;
 using VetKlinik.Web.Helpers;
 using VetKlinik.Web.Models.Entities;
+using VetKlinik.Web.Mcp;
 using VetKlinik.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -35,6 +37,35 @@ builder.Services
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders()
     .AddErrorDescriber<TurkceIdentityHataAciklayici>();
+
+// ---------- API anahtarı (Bearer) ile kimlik doğrulama ve API yetki politikaları ----------
+builder.Services.AddAuthentication()
+    .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, ApiAnahtariHandler>(ApiAnahtari.Sema, null);
+builder.Services.AddAuthorization(o =>
+{
+    // Okuma: tarayıcı oturumu (çerez) veya API anahtarı
+    o.AddPolicy(ApiAnahtari.OkumaPolitikasi, p => p
+        .AddAuthenticationSchemes(IdentityConstants.ApplicationScheme, ApiAnahtari.Sema)
+        .RequireAuthenticatedUser());
+    // Yazma ve MCP: yalnızca API anahtarı
+    o.AddPolicy(ApiAnahtari.AnahtarPolitikasi, p => p
+        .AddAuthenticationSchemes(ApiAnahtari.Sema)
+        .RequireAuthenticatedUser());
+});
+
+// ---------- MCP sunucusu (Streamable HTTP, /mcp) ----------
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddMcpServer(o =>
+    {
+        o.ServerInfo = new() { Name = "VetKlinik", Version = "1.0.0" };
+        o.ServerInstructions = "Veteriner kliniği asistanı: hizmetleri listeler, uygun saatleri bulur, aşı takvimini gösterir ve randevu talebi oluşturur. Tarihler yyyy-MM-dd, saatler HH:mm biçimindedir.";
+    })
+    .WithHttpTransport(o => o.Stateless = true)   // her istek bağımsız; kullanıcı her istekte API anahtarıyla doğrulanır
+    // Araç cevaplarında Türkçe karakterler (ş, ğ, İ...) kaçış kodu olmadan, okunur şekilde gönderilir
+    .WithTools<VetKlinikAraclari>(new System.Text.Json.JsonSerializerOptions(ModelContextProtocol.McpJsonUtilities.DefaultOptions)
+    {
+        Encoder = JavaScriptEncoder.Create(UnicodeRanges.All)
+    });
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
@@ -138,6 +169,9 @@ app.MapControllerRoute(
     .WithStaticAssets();
 
 // Migration'ları uygular, rolleri, admin hesabını ve demo verilerini ekler.
+// MCP ucu: yalnızca geçerli API anahtarıyla erişilebilir
+app.MapMcp("/mcp").RequireAuthorization(ApiAnahtari.AnahtarPolitikasi);
+
 await DbSeeder.SeedAsync(app.Services);
 
 app.Run();

@@ -86,6 +86,34 @@ public class HesapController : Controller
     [HttpGet]
     public IActionResult ErisimEngellendi() => View();
 
+    // ---------------- Kişisel API anahtarı (REST API ve MCP istemcileri için) ----------------
+
+    [HttpGet, Authorize]
+    public async Task<IActionResult> ApiAnahtari()
+    {
+        var user = await _userManager.GetUserAsync(User);
+        ViewBag.AnahtarVar = await VetKlinik.Web.Api.ApiAnahtari.VarMiAsync(_userManager, user!);
+        ViewBag.YeniAnahtar = TempData["YeniAnahtar"] as string;   // yalnızca oluşturulduğu an bir kez gösterilir
+        return View();
+    }
+
+    [HttpPost, ValidateAntiForgeryToken, Authorize]
+    public async Task<IActionResult> ApiAnahtariOlustur()
+    {
+        var user = await _userManager.GetUserAsync(User);
+        TempData["YeniAnahtar"] = await VetKlinik.Web.Api.ApiAnahtari.OlusturAsync(_userManager, user!);   // eski anahtar geçersiz olur
+        return RedirectToAction(nameof(ApiAnahtari));
+    }
+
+    [HttpPost, ValidateAntiForgeryToken, Authorize]
+    public async Task<IActionResult> ApiAnahtariIptal()
+    {
+        var user = await _userManager.GetUserAsync(User);
+        await VetKlinik.Web.Api.ApiAnahtari.IptalEtAsync(_userManager, user!);
+        TempData["Basari"] = "API anahtarınız iptal edildi.";
+        return RedirectToAction(nameof(ApiAnahtari));
+    }
+
     private async Task<IActionResult> RoleGoreYonlendirAsync(ApplicationUser user)
     {
         if (await _userManager.IsInRoleAsync(user, Roller.Admin))

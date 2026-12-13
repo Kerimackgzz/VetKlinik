@@ -1,0 +1,95 @@
+@{
+    ViewData["Title"] = "API / MCP Anahtarım";
+    var anahtarVar = (bool)ViewBag.AnahtarVar;
+    var yeni = ViewBag.YeniAnahtar as string;
+    var gosterilen = yeni ?? "vk_ANAHTARINIZ";
+    var mcpAdresi = $"{Context.Request.Scheme}://{Context.Request.Host}/mcp";
+}
+<h1 class="vk-section-title h3 mb-4">API / MCP Anahtarım</h1>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card vk-card">
+            <div class="card-body">
+                <p>
+                    Bu anahtarla bir yapay zekâ asistanı (Claude Desktop, VS Code, MCP Inspector) veya REST API istemcisi
+                    <strong>sizin adınıza</strong> klinik verilerinize erişebilir: aşı takvimini sorabilir, uygun saatleri bulabilir,
+                    randevu talebi oluşturabilir. Asistan yalnızca <strong>sizin</strong> verinizi görür.
+                </p>
+                @if (yeni is not null)
+                {
+                    <div class="alert alert-success">
+                        <p class="mb-2"><strong>Yeni anahtarınız</strong> (yalnızca şimdi gösterilir, güvenli bir yere kopyalayın):</p>
+                        <div class="input-group">
+                            <input class="form-control font-monospace" id="apiAnahtari" value="@yeni" readonly aria-label="API anahtarı" />
+                            <button class="btn btn-outline-secondary vk-kopyala" type="button" data-hedef="#apiAnahtari"><i class="bi bi-clipboard" aria-hidden="true"></i> Kopyala</button>
+                        </div>
+                    </div>
+                }
+                else if (anahtarVar)
+                {
+                    <p class="text-success"><i class="bi bi-check-circle" aria-hidden="true"></i> Aktif bir anahtarınız var. Güvenlik nedeniyle tekrar gösterilmez.</p>
+                }
+                else
+                {
+                    <p class="text-muted">Henüz bir anahtarınız yok.</p>
+                }
+                <div class="d-flex flex-wrap gap-2">
+                    <form asp-action="ApiAnahtariOlustur" method="post">
+                        <button class="btn btn-primary" type="submit"><i class="bi bi-key" aria-hidden="true"></i> @(anahtarVar ? "Yeni anahtar oluştur" : "Anahtar oluştur")</button>
+                    </form>
+                    @if (anahtarVar)
+                    {
+                        <form asp-action="ApiAnahtariIptal" method="post">
+                            <button class="btn btn-outline-danger" type="submit">Anahtarı iptal et</button>
+                        </form>
+                    }
+                </div>
+                @if (anahtarVar)
+                {
+                    <p class="small text-muted mt-2 mb-0">Yeni anahtar oluşturulursa eskisi geçersiz olur.</p>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card vk-card">
+            <div class="card-body">
+                <h2 class="h6">MCP sunucusu</h2>
+                <p class="small mb-2">Adres: <code>@mcpAdresi</code> · Araçlar: <code>hizmetleri_listele</code>, <code>hayvanlarim</code>,
+                    <code>uygun_saatler</code>, <code>asi_takvimi</code>, <code>randevu_olustur</code></p>
+
+                <h3 class="h6 mt-3">VS Code (<code>.vscode/mcp.json</code>)</h3>
+<pre class="bg-light p-2 rounded small mb-3"><code>{
+  "servers": {
+    "vetklinik": {
+      "type": "http",
+      "url": "@mcpAdresi",
+      "headers": { "Authorization": "Bearer @gosterilen" }
+    }
+  }
+}</code></pre>
+
+                <h3 class="h6">Claude Desktop (<code>claude_desktop_config.json</code>)</h3>
+<pre class="bg-light p-2 rounded small mb-3"><code>{
+  "mcpServers": {
+    "vetklinik": {
+      "command": "npx",
+      "args": ["mcp-remote", "@mcpAdresi", "--header", "Authorization:Bearer @gosterilen"]
+    }
+  }
+}</code></pre>
+
+                <h3 class="h6">MCP Inspector</h3>
+                <p class="small mb-0">
+                    <code>npx @@modelcontextprotocol/inspector</code> → Transport: <em>Streamable HTTP</em>, URL: <code>@mcpAdresi</code>,
+                    Authentication → Header: <code>Authorization</code> = <code>Bearer @gosterilen</code>
+                </p>
+
+                <h3 class="h6 mt-3">REST API örneği</h3>
+<pre class="bg-light p-2 rounded small mb-0"><code>curl -H "Authorization: Bearer @gosterilen" @(Context.Request.Scheme)://@(Context.Request.Host)/api/evcilhayvanlar</code></pre>
+            </div>
+        </div>
+    </div>
+</div>

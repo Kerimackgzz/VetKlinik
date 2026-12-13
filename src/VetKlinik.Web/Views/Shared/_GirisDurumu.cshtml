@@ -8,6 +8,8 @@
                 <span class="badge rounded-pill text-bg-light ms-1">@rol</span>
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" asp-area="" asp-controller="Hesap" asp-action="ApiAnahtari"><i class="bi bi-key" aria-hidden="true"></i> API / MCP Anahtarım</a></li>
+                <li><hr class="dropdown-divider" /></li>
                 <li>
                     <form asp-area="" asp-controller="Hesap" asp-action="Cikis" method="post">
                         <button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Çıkış Yap</button>

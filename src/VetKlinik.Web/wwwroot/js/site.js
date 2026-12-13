@@ -121,4 +121,12 @@ $(function () {
         $tarih.on('change', uygunSaatleriGetir);
         $('#rdvHayvan').on('change', uygunSaatleriGetir);
     }
+
+    // ---- Panoya kopyala (API anahtarı) ----
+    $('.vk-kopyala').on('click', function () {
+        var $alan = $($(this).data('hedef')), $btn = $(this);
+        navigator.clipboard.writeText($alan.val()).then(function () {
+            $btn.html('<i class="bi bi-check" aria-hidden="true"></i> Kopyalandı');
+        });
+    });
 });
