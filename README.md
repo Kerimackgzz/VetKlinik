@@ -161,12 +161,14 @@ Authorization: Bearer vk_...
 
 **Örnek istek — randevu oluşturma (çakışma durumunda 400)**
 
+Karabaş için 09:00'da 120 dakikalık kısırlaştırma istenir; Ayşe Yılmaz'ın 10:00'da muayenesi olduğundan hizmet süresi çakışır:
+
 ```http
 POST /api/randevular
 Authorization: Bearer vk_...
 Content-Type: application/json
 
-{ "evcilHayvanId": 1, "hizmetId": 1, "veterinerId": 1, "baslangic": "2026-12-21T10:30:00", "sahipNotu": "Öksürük" }
+{ "evcilHayvanId": 2, "hizmetId": 3, "veterinerId": 1, "baslangic": "2026-12-21T09:00:00" }
 ```
 
 ```json
@@ -174,7 +176,7 @@ Content-Type: application/json
   "title": "One or more validation errors occurred.",
   "status": 400,
   "errors": {
-    "randevu": [ "Ayşe Yılmaz 10:00–12:00 arasında başka bir randevuda. Seçtiğiniz aralık: 10:30–11:00." ]
+    "randevu": [ "Ayşe Yılmaz 10:00–10:30 arasında başka bir randevuda. Seçtiğiniz aralık: 09:00–11:00." ]
   }
 }
 ```
@@ -200,7 +202,117 @@ Bir yapay zekâ asistanı bu araçları çağırarak klinik verisine **kullanıc
   *API / MCP Anahtarım* sayfasında gösterilir. Test için: `npx @modelcontextprotocol/inspector`
   → Transport *Streamable HTTP*, URL `http://localhost:5298/mcp`, başlık `Authorization: Bearer vk_...`.
 
-## Veritabanı Modeli
+## Veritabanı Modeli (ER Diyagramı)
+
+Entity Framework Core **Code First** ile oluşturulmuştur (`Data/ApplicationDbContext.cs`, `Data/Migrations`).
+Identity tabloları (`AspNetUsers`, `AspNetRoles`, `AspNetUserRoles`, `AspNetUserTokens`...) diyagramda yalnızca `ApplicationUser` olarak gösterilmiştir.
+
+```mermaid
+erDiagram
+    ApplicationUser ||--o{ EvcilHayvan : "sahibidir"
+    ApplicationUser |o--o| Veteriner : "giriş hesabı"
+    Klinik ||--o{ CalismaSaati : "çalışma saatleri"
+    Klinik ||--o{ Hizmet : "sunar"
+    Klinik ||--o{ Veteriner : "çalıştırır"
+    Veteriner }o--o{ Uzmanlik : "VeterinerUzmanliklari"
+    Veteriner }o--o{ Hizmet : "VeterinerHizmetleri"
+    Veteriner ||--o{ Musaitlik : "müsaitlik"
+    EvcilHayvan ||--o{ AsiKaydi : "aşı kayıtları"
+    EvcilHayvan ||--o{ Randevu : "randevular"
+    Veteriner ||--o{ Randevu : "randevular"
+    Hizmet ||--o{ Randevu : "randevular"
+
+    ApplicationUser {
+        string Id PK
+        string Email
+        string AdSoyad
+        string PhoneNumber
+        datetime KayitTarihi
+    }
+    Klinik {
+        int Id PK
+        string Ad
+        string Adres
+        string Telefon
+        string Email
+        bool Aktif
+    }
+    CalismaSaati {
+        int Id PK
+        int KlinikId FK
+        int Gun "UK (KlinikId, Gun)"
+        time Acilis
+        time Kapanis
+    }
+    Hizmet {
+        int Id PK
+        int KlinikId FK
+        string Ad "UK (KlinikId, Ad)"
+        string Aciklama
+        int SureDakika
+        decimal Ucret
+        bool Aktif
+    }
+    Uzmanlik {
+        int Id PK
+        string Ad UK
+    }
+    Veteriner {
+        int Id PK
+        int KlinikId FK
+        string KullaniciId FK "UK, null olabilir"
+        string AdSoyad
+        string Unvan
+        string Telefon
+        string Biyografi
+        bool Aktif
+    }
+    Musaitlik {
+        int Id PK
+        int VeterinerId FK
+        int Gun
+        time Baslangic
+        time Bitis
+    }
+    EvcilHayvan {
+        int Id PK
+        string SahipId FK
+        string Ad "UK (SahipId, Ad)"
+        string Tur
+        string Irk
+        date DogumTarihi
+        decimal Kilo
+        int Cinsiyet
+        string FotografYolu
+    }
+    AsiKaydi {
+        int Id PK
+        int EvcilHayvanId FK
+        string AsiAdi
+        date YapildigiTarih
+        date SonrakiDozTarihi
+        string Notlar
+    }
+    Randevu {
+        int Id PK
+        int EvcilHayvanId FK
+        int VeterinerId FK
+        int HizmetId FK
+        datetime Baslangic
+        int SureDakika "randevu anındaki süre"
+        decimal Ucret "randevu anındaki ücret"
+        string Durum "Bekliyor/Onaylandi/Reddedildi/Tamamlandi/IptalEdildi"
+        string SahipNotu
+        string RedNedeni
+        string MuayeneNotu
+        datetime OlusturmaTarihi
+    }
+```
+
+**Silme kuralları:** Klinik silinince çalışma saatleri, hekim silinince müsaitlikleri ve çoka-çok bağlantıları, hayvan silinince
+aşı kayıtları birlikte silinir (Cascade). Randevusu olan hayvan, hekim ve hizmet silinemez (Restrict); geçmiş korunur, kayıt pasif yapılır.
+
+### Tablolar
 
 | Varlık | Açıklama |
 |---|---|
@@ -214,4 +326,85 @@ Bir yapay zekâ asistanı bu araçları çağırarak klinik verisine **kullanıc
 | `AsiKaydi` | Aşı adı, yapıldığı tarih, sonraki doz tarihi |
 | `Randevu` | Hayvan, hekim, hizmet, tarih/saat, süre, ücret, durum (Bekliyor/Onaylandı/Reddedildi/Tamamlandı/İptal), muayene notu |
 
-> ER diyagramı, ekran görüntüleri, REST API uçları ve MCP araçları geliştirme tamamlandıkça bu dosyaya eklenecektir.
+## Ekran Görüntüleri
+
+**Anasayfa (ziyaretçi): hizmetler, hekimler ve çalışma saatleri**
+
+![Anasayfa (ziyaretçi): hizmetler, hekimler ve çalışma saatleri](docs/ekranlar/01-anasayfa.png)
+
+**Üye olma sayfası: istemci tarafı doğrulama mesajları**
+
+![Üye olma sayfası: istemci tarafı doğrulama mesajları](docs/ekranlar/02-kayit-dogrulama.png)
+
+**Üye: evcil hayvanlarım**
+
+![Üye: evcil hayvanlarım](docs/ekranlar/03-hayvanlarim.png)
+
+**Hayvan detayı: aşı takvimi (yaklaşan dozlar), aşı geçmişi ve muayene geçmişi**
+
+![Hayvan detayı: aşı takvimi (yaklaşan dozlar), aşı geçmişi ve muayene geçmişi](docs/ekranlar/04-hayvan-detay-asi-takvimi.png)
+
+**Tüm hayvanların aşı takvimi**
+
+![Tüm hayvanların aşı takvimi](docs/ekranlar/05-asi-takvimi.png)
+
+**Randevu alma: hizmet ve tarihe göre uygun hekim/saatler (AJAX)**
+
+![Randevu alma: hizmet ve tarihe göre uygun hekim/saatler (AJAX)](docs/ekranlar/06-randevu-al-uygun-saatler.png)
+
+**Randevu "Bekliyor" durumunda oluşturuldu**
+
+![Randevu "Bekliyor" durumunda oluşturuldu](docs/ekranlar/07-randevu-olusturuldu.png)
+
+**Çakışma uyarısı: hizmet süresi (120 dk) hekimin başka randevusuyla kesişiyor**
+
+![Çakışma uyarısı: hizmet süresi (120 dk) hekimin başka randevusuyla kesişiyor](docs/ekranlar/08-cakisma-uyarisi.png)
+
+**Üye: randevularım (duruma göre filtre)**
+
+![Üye: randevularım (duruma göre filtre)](docs/ekranlar/09-randevularim.png)
+
+**API / MCP anahtarı sayfası ve istemci bağlantı ayarları**
+
+![API / MCP anahtarı sayfası ve istemci bağlantı ayarları](docs/ekranlar/10-api-mcp-anahtari.png)
+
+**Veteriner paneli: onay bekleyen, bugünkü, yaklaşan ve geçmiş randevular**
+
+![Veteriner paneli: onay bekleyen, bugünkü, yaklaşan ve geçmiş randevular](docs/ekranlar/11-veteriner-paneli.png)
+
+**Veteriner: randevu onay/red ekranı, hastanın aşı geçmişi ve önceki muayeneleri**
+
+![Veteriner: randevu onay/red ekranı, hastanın aşı geçmişi ve önceki muayeneleri](docs/ekranlar/12-veteriner-randevu-onay.png)
+
+**Admin paneli özeti**
+
+![Admin paneli özeti](docs/ekranlar/13-admin-panel.png)
+
+**Admin: veteriner hekimler (arama, klinik ve uzmanlık filtresi)**
+
+![Admin: veteriner hekimler (arama, klinik ve uzmanlık filtresi)](docs/ekranlar/14-admin-veterinerler.png)
+
+**Admin: hekim düzenleme — uzmanlıklar, hizmetler, haftalık müsaitlik, giriş hesabı**
+
+![Admin: hekim düzenleme — uzmanlıklar, hizmetler, haftalık müsaitlik, giriş hesabı](docs/ekranlar/15-admin-veteriner-duzenle.png)
+
+**Admin: klinik düzenleme ve çalışma saatleri**
+
+![Admin: klinik düzenleme ve çalışma saatleri](docs/ekranlar/16-admin-klinik-calisma-saatleri.png)
+
+**Admin: hizmetler (süre ve ücret)**
+
+![Admin: hizmetler (süre ve ücret)](docs/ekranlar/17-admin-hizmetler.png)
+
+**Admin: tüm randevular (durum, hekim, tarih filtresi)**
+
+![Admin: tüm randevular (durum, hekim, tarih filtresi)](docs/ekranlar/18-admin-randevular.png)
+
+**REST API: /api/veterinerler (DTO, JSON)**
+
+![REST API: /api/veterinerler (DTO, JSON)](docs/ekranlar/19-api-veterinerler-json.png)
+
+**MCP istemcisinden araç çağrısı**
+
+> Bu ekran görüntüsü (MCP Inspector'da `asi_takvimi` aracının "Pamuk" ile çağrılması) `docs/ekranlar/20-mcp-inspector.png` olarak eklenecektir.
+
