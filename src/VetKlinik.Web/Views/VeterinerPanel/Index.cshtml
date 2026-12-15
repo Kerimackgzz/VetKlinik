@@ -41,7 +41,7 @@
                                 <div class="d-flex justify-content-between">
                                     <span><strong>@r.Baslangic.ToString("dd.MM HH:mm")</strong> · @r.EvcilHayvan?.Ad <small class="text-muted">(@r.EvcilHayvan?.Tur)</small></span>
                                     <span>
-                                        @if (r.Durum == RandevuDurumu.Bekliyor && r.Baslangic < DateTime.Now)
+                                        @if (r.Durum == RandevuDurumu.Bekliyor && r.Baslangic < Saat.GetLocalNow().DateTime)
                                         {
                                             <span class="badge text-bg-secondary">Saati geçti</span>
                                         }

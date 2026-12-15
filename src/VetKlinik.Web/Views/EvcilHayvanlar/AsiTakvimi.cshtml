@@ -1,7 +1,7 @@
 @model AsiTakvimiSayfasiViewModel
 @{
     ViewData["Title"] = "Aşı Takvimi";
-    var bugun = DateOnly.FromDateTime(DateTime.Today);
+    var bugun = DateOnly.FromDateTime(Saat.GetLocalNow().Date);
     var admin = User.IsInRole(Roller.Admin);
     // Tüm hayvanların yaklaşan ve gecikmiş dozları tek listede, tarihe göre sıralı
     var satirlar = Model.Takvimler

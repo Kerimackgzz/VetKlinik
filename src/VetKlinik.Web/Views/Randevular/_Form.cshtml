@@ -33,7 +33,7 @@
         <div class="mb-3">
             <label asp-for="Tarih" class="form-label"></label>
             <input asp-for="Tarih" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" id="rdvTarih"
-                   min="@DateTime.Today.ToString("yyyy-MM-dd")" max="@DateTime.Today.AddMonths(3).ToString("yyyy-MM-dd")" />
+                   min="@Saat.GetLocalNow().Date.ToString("yyyy-MM-dd")" max="@Saat.GetLocalNow().Date.AddMonths(3).ToString("yyyy-MM-dd")" />
             <span asp-validation-for="Tarih"></span>
         </div>
         <div class="row">
