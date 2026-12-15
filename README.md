@@ -202,6 +202,25 @@ Bir yapay zekâ asistanı bu araçları çağırarak klinik verisine **kullanıc
   *API / MCP Anahtarım* sayfasında gösterilir. Test için: `npx @modelcontextprotocol/inspector`
   → Transport *Streamable HTTP*, URL `http://localhost:5298/mcp`, başlık `Authorization: Bearer vk_...`.
 
+## Testler
+
+`dotnet test` komutu **98 otomatik testi** çalıştırır. Testler uygulamayı bellekte ayağa kaldırır
+(`WebApplicationFactory`), her test sınıfı için geçici bir SQLite veritabanı oluşturur ve sayfalara gerçek HTTP
+istekleri gönderir (anti-forgery token dahil). MCP testleri, resmî C# SDK'nın istemcisiyle `/mcp` ucuna bağlanır.
+
+| Test sınıfı | Sayı | Kapsam |
+|---|---|---|
+| `Modul1_AltyapiTestleri` | 10 | Seed verisi, 3 rol, admin hesabı, kayıt/giriş, rol bazlı erişim, sunucu/istemci doğrulaması, 404 sayfası |
+| `DogrulamaTestleri` | 3 | Türkçe kültürde ondalık sayı doğrulaması |
+| `Modul2_AdminPaneliTestleri` | 21 | Klinik, hizmet, uzmanlık, veteriner CRUD; müsaitlik ve klinik saati kuralları; silme kuralları |
+| `Modul2_GuvenlikVeKuralTestleri` | 6 | Overposting koruması, Türkçe hata mesajları, büyük/küçük harf duyarsız isim kontrolü |
+| `Modul3_UyeTestleri` | 25 | Evcil hayvan ve aşı CRUD, **başka üyenin verisine id ile erişilememesi**, fotoğraf yükleme güvenliği |
+| `Modul4_RandevuTestleri` | 21 | Uygun saatler, hizmet süresiyle çakışma, onay/red/tamamlama kuralları, hekim yetkisi, eş zamanlı istekler |
+| `Modul5_ApiVeMcpTestleri` | 12 | API durum kodları (200/201/400/401/403/404), DTO, LINQ filtreleri, ciro raporu, MCP yetkilendirmesi ve araçlar |
+
+Zamana bağlı kurallar (ör. "randevu saati gelmeden muayene tamamlanamaz") için uygulama `TimeProvider` kullanır;
+testler saati ileri alarak bu kuralları doğrular.
+
 ## Veritabanı Modeli (ER Diyagramı)
 
 Entity Framework Core **Code First** ile oluşturulmuştur (`Data/ApplicationDbContext.cs`, `Data/Migrations`).
