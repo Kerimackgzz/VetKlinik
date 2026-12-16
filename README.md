@@ -74,6 +74,18 @@ Testleri çalıştırmak için: `dotnet test`
 | **Veteriner** | Kendi randevularını onaylama/reddetme, muayene notu girme |
 | **Üye** | Evcil hayvan ve aşı kaydı yönetimi, randevu alma (yalnızca kendi verileri) |
 
+## CRUD İşlemleri
+
+| Varlık | Oluşturma | Listeleme / Detay | Güncelleme | Silme |
+|---|---|---|---|---|
+| Klinik (+ çalışma saatleri) | Admin | Admin, herkes (anasayfa) | Admin | Admin (bağlı kaydı yoksa) |
+| Hizmet | Admin | Admin, herkes | Admin | Admin (randevuda kullanılmadıysa; aksi hâlde pasif) |
+| Uzmanlık | Admin | Admin | Admin | Admin |
+| Veteriner (+ uzmanlık, hizmet, müsaitlik) | Admin | Admin, herkes | Admin | Admin (randevusu yoksa; aksi hâlde pasif) |
+| Evcil Hayvan | Üye (kendi), Admin | Üye (kendi), Admin | Üye (kendi), Admin | Üye (kendi), Admin (randevusu yoksa) |
+| Aşı Kaydı | Üye (kendi hayvanı), Admin | Üye, Admin | Üye, Admin | Üye, Admin |
+| Randevu | Üye (kendi hayvanı), Admin (üye adına) | Üye (kendi), Veteriner (kendi), Admin | Üye (onay beklerken), Admin; Veteriner/Admin: onay, red, muayene notu | Admin (tamamlanmamışsa); Üye: iptal |
+
 ## Özellikler
 
 ### Admin Paneli (`/Admin`)
@@ -106,6 +118,8 @@ Testleri çalıştırmak için: `dotnet test`
 - **Çakışma kontrolü:** randevu `[başlangıç, başlangıç + hizmet süresi)` aralığı hekimin müsaitliğine ve kliniğin
   çalışma saatine sığmalı; hekimin ve hayvanın diğer aktif randevularıyla kesişmemelidir.
   Örnek uyarı: *"Ayşe Yılmaz 10:00–12:00 arasında başka bir randevuda. Seçtiğiniz aralık: 11:30–12:00."*
+- **Admin randevu yönetimi:** admin tüm randevuları filtreler; üye adına randevu oluşturabilir (ör. telefonla gelen talep),
+  bekleyen veya onaylanmış randevuyu yeniden planlayabilir, silebilir. Aynı çakışma kuralları geçerlidir.
 - **Onay mekanizması:** randevu **Bekliyor** durumunda oluşur; Admin veya ilgili veteriner **onaylar / reddeder**
   (red nedeni zorunlu). Üye onay beklerken randevusunu değiştirebilir, saati gelmeden iptal edebilir.
 - **Veteriner paneli:** hekim yalnızca kendi randevularını görür; hastanın aşı geçmişi ve önceki muayeneleri
@@ -198,13 +212,14 @@ Bir yapay zekâ asistanı bu araçları çağırarak klinik verisine **kullanıc
   Araçlar isteği yapan kullanıcının verisini döndürür; başka bir üye "Pamuk"u sorduğunda *bulunamadı* cevabı alır.
 - **Ortak servis katmanı:** araçlar MVC sayfaları ve REST API ile aynı `RandevuServisi` ve `EvcilHayvanServisi`
   sınıflarını kullanır; iş kuralları tek yerdedir.
-- **Bağlantı:** VS Code (`.vscode/mcp.json`), Claude Desktop ve MCP Inspector için hazır ayarlar uygulamadaki
-  *API / MCP Anahtarım* sayfasında gösterilir. Test için: `npx @modelcontextprotocol/inspector`
+- **Bağlantı:** VS Code (`.vscode/mcp.json`), Claude Desktop ve MCP Inspector için kopyalanmaya hazır ayar örnekleri
+  uygulamadaki *API / MCP Anahtarım* sayfasında, kullanıcının adresi ve anahtarıyla doldurulmuş olarak gösterilir
+  (anahtar kişiye özel olduğundan bu dosyalar depoda yer almaz). Test için: `npx @modelcontextprotocol/inspector`
   → Transport *Streamable HTTP*, URL `http://localhost:5298/mcp`, başlık `Authorization: Bearer vk_...`.
 
 ## Testler
 
-`dotnet test` komutu **98 otomatik testi** çalıştırır. Testler uygulamayı bellekte ayağa kaldırır
+`dotnet test` komutu **99 otomatik testi** çalıştırır. Testler uygulamayı bellekte ayağa kaldırır
 (`WebApplicationFactory`), her test sınıfı için geçici bir SQLite veritabanı oluşturur ve sayfalara gerçek HTTP
 istekleri gönderir (anti-forgery token dahil). MCP testleri, resmî C# SDK'nın istemcisiyle `/mcp` ucuna bağlanır.
 
@@ -215,7 +230,7 @@ istekleri gönderir (anti-forgery token dahil). MCP testleri, resmî C# SDK'nın
 | `Modul2_AdminPaneliTestleri` | 21 | Klinik, hizmet, uzmanlık, veteriner CRUD; müsaitlik ve klinik saati kuralları; silme kuralları |
 | `Modul2_GuvenlikVeKuralTestleri` | 6 | Overposting koruması, Türkçe hata mesajları, büyük/küçük harf duyarsız isim kontrolü |
 | `Modul3_UyeTestleri` | 25 | Evcil hayvan ve aşı CRUD, **başka üyenin verisine id ile erişilememesi**, fotoğraf yükleme güvenliği |
-| `Modul4_RandevuTestleri` | 21 | Uygun saatler, hizmet süresiyle çakışma, onay/red/tamamlama kuralları, hekim yetkisi, eş zamanlı istekler |
+| `Modul4_RandevuTestleri` | 22 | Uygun saatler, hizmet süresiyle çakışma, onay/red/tamamlama kuralları, hekim yetkisi, eş zamanlı istekler, admin randevu ekleme/düzenleme |
 | `Modul5_ApiVeMcpTestleri` | 12 | API durum kodları (200/201/400/401/403/404), DTO, LINQ filtreleri, ciro raporu, MCP yetkilendirmesi ve araçlar |
 
 Zamana bağlı kurallar (ör. "randevu saati gelmeden muayene tamamlanamaz") için uygulama `TimeProvider` kullanır;
