@@ -434,4 +434,45 @@ public class Modul4_RandevuTestleri : IClassFixture<TestUygulamasi>
 
         Assert.Contains(sonuc.Hatalar, h => h.Contains("5 dakikanın katı"));
     }
+
+    // ------------------------------------------------------------ Admin: randevu ekleme ve düzenleme (tam CRUD)
+
+    [Fact]
+    public async Task Admin_UyeAdinaRandevuOlusturur_OnayliRandevuyuYenidenPlanlar()
+    {
+        var (_, _, hayvan) = await UyeVeHayvanAsync("Telefonla");
+        var admin = await _app.GirisYapmisIstemciAsync(TestUygulamasi.AdminEmail);
+        var gun = Gun(17, DayOfWeek.Monday);
+        var muayene = (await HizmetIdAsync("Genel Muayene")).ToString();
+        var ayse = (await HekimIdAsync("Ayşe Yılmaz")).ToString();
+        Dictionary<string, string> Form(string saat) => new()
+        {
+            ["EvcilHayvanId"] = hayvan.ToString(), ["HizmetId"] = muayene, ["VeterinerId"] = ayse,
+            ["Tarih"] = gun.ToString("yyyy-MM-dd"), ["Saat"] = saat
+        };
+
+        // Form sayfası tüm üyelerin hayvanlarını sahibinin adıyla listeler; uygun saatler admin alanından gelir
+        var sayfa = await admin.GetStringAsync("/Admin/Randevular/Create");
+        Assert.Contains("Telefonla (Kedi) — Randevu Üyesi", sayfa);
+        Assert.Contains("data-url=\"/Admin/Randevular/UygunSaatler\"", sayfa);
+        var json = await admin.GetStringAsync($"/Admin/Randevular/UygunSaatler?hizmetId={muayene}&tarih={gun:yyyy-MM-dd}");
+        Assert.Contains("\"09:00\"", json);
+
+        var olustur = await admin.FormGonderAsync("/Admin/Randevular/Create", Form("10:00"));
+        Assert.Equal(HttpStatusCode.Redirect, olustur.StatusCode);
+        var id = int.Parse(olustur.Headers.Location!.OriginalString.Split('/').Last());
+        Assert.Equal(RandevuDurumu.Bekliyor, await DbAsync(db => db.Randevular.Where(r => r.Id == id).Select(r => r.Durum).FirstAsync()));
+
+        // Çakışan saat: aynı kurallar admin için de geçerli
+        var cakisma = await (await admin.FormGonderAsync("/Admin/Randevular/Create", Form("10:15"))).Content.ReadAsStringAsync();
+        Assert.Contains("başka bir randevuda", cakisma);
+
+        // Onaylanmış randevu admin tarafından yeniden planlanabilir; durum korunur
+        Assert.True((await ServisAsync(s => s.OnaylaAsync(id, Admin))).Basarili);
+        var duzenle = await admin.FormGonderAsync($"/Admin/Randevular/Edit/{id}", Form("14:00"));
+        Assert.Equal(HttpStatusCode.Redirect, duzenle.StatusCode);
+        var r = await DbAsync(db => db.Randevular.SingleAsync(x => x.Id == id));
+        Assert.Equal(new TimeOnly(14, 0), TimeOnly.FromDateTime(r.Baslangic));
+        Assert.Equal(RandevuDurumu.Onaylandi, r.Durum);
+    }
 }

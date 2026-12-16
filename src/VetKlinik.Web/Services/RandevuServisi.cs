@@ -193,7 +193,10 @@ public class RandevuServisi
         }
     }
 
-    /// <summary>Üye, henüz onaylanmamış (Bekliyor) randevusunun hizmetini/hekimini/saatini değiştirebilir.</summary>
+    /// <summary>
+    /// Üye, henüz onaylanmamış (Bekliyor) randevusunun hizmetini/hekimini/saatini değiştirebilir.
+    /// Admin ayrıca onaylanmış randevuyu da yeniden planlayabilir (ör. telefonla gelen değişiklik talebi).
+    /// </summary>
     public async Task<RandevuSonucu> GuncelleAsync(int id, RandevuTalebi talep, KullaniciBaglami k)
     {
         await KayitKilidi.WaitAsync();
@@ -201,8 +204,11 @@ public class RandevuServisi
         {
             var randevu = await Erisilebilir(k).FirstOrDefaultAsync(r => r.Id == id);
             if (randevu is null) return RandevuSonucu.Hata("Randevu bulunamadı.");
-            if (randevu.Durum != RandevuDurumu.Bekliyor)
-                return RandevuSonucu.Hata("Yalnızca onay bekleyen randevular değiştirilebilir.");
+            var degistirilebilir = randevu.Durum == RandevuDurumu.Bekliyor || (k.Admin && randevu.Durum == RandevuDurumu.Onaylandi);
+            if (!degistirilebilir)
+                return RandevuSonucu.Hata(k.Admin
+                    ? "Yalnızca bekleyen veya onaylanmış randevular değiştirilebilir."
+                    : "Yalnızca onay bekleyen randevular değiştirilebilir.");
 
             var (hatalar, hizmet) = await UygunlukKontrolAsync(talep, k, haricRandevuId: id);
             if (hatalar.Count > 0) return new RandevuSonucu(false, null, hatalar);

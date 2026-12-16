@@ -4,7 +4,10 @@
     RandevuDurumu? durum = ViewBag.Durum;
     DateOnly? tarih = ViewBag.Tarih;
 }
-<h1 class="vk-section-title h3 mb-3">Randevular</h1>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="vk-section-title h3 mb-0">Randevular</h1>
+    <a class="btn btn-primary" asp-action="Create"><i class="bi bi-calendar-plus" aria-hidden="true"></i> Yeni Randevu</a>
+</div>
 
 @* Durum, hekim ve tarihe göre filtreleme *@
 <form method="get" class="row g-2 mb-3" role="search">

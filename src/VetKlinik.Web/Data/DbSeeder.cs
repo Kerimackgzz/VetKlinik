@@ -27,7 +27,7 @@ public static class DbSeeder
                 await roleManager.CreateAsync(new IdentityRole(rol));
         }
 
-        var adminEmail = config["Seed:AdminEmail"] ?? "ogrencinumarasi@sakarya.edu.tr";
+        var adminEmail = config["Seed:AdminEmail"] ?? "b241200020@sakarya.edu.tr";
         var adminSifre = config["Seed:AdminSifre"] ?? "sau";
         await KullaniciOlusturAsync(userManager, adminEmail, adminSifre, "Sistem Yöneticisi", Roller.Admin);
 

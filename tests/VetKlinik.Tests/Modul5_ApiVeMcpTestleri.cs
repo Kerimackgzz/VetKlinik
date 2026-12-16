@@ -152,7 +152,7 @@ public class Modul5_ApiVeMcpTestleri : IClassFixture<TestUygulamasi>
         var hayvanlar = await uye.GetFromJsonAsync<List<EvcilHayvanDto>>("/api/evcilhayvanlar", Json);
         Assert.Equal(new[] { "Karabaş", "Pamuk" }, hayvanlar!.Select(h => h.Ad).OrderBy(x => x).ToArray());
 
-        var pamuk = hayvanlar.Single(h => h.Ad == "Pamuk");
+        var pamuk = hayvanlar!.Single(h => h.Ad == "Pamuk");
         var takvim = await uye.GetFromJsonAsync<AsiTakvimiDto>($"/api/evcilhayvanlar/{pamuk.Id}/asilar", Json);
         Assert.Equal(3, takvim!.Gecmis.Count);
         Assert.Equal("İç Parazit", takvim.YaklasanDozlar.First().AsiAdi);

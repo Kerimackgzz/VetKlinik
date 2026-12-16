@@ -9,7 +9,10 @@ using VetKlinik.Web.Services;
 
 namespace VetKlinik.Web.Areas.Admin.Controllers;
 
-/// <summary>Admin: tüm randevuları listeler, filtreler, onaylar/reddeder, tamamlar ve siler.</summary>
+/// <summary>
+/// Admin: randevular için tam CRUD — listeleme/filtreleme, üye adına randevu ekleme (ör. telefonla gelen talep),
+/// düzenleme, onay/red, tamamlama ve silme. Kurallar üye tarafındakiyle aynı RandevuServisi'nden gelir.
+/// </summary>
 [Area("Admin")]
 [Authorize(Roles = Roller.Admin)]
 public class RandevularController : Controller
@@ -51,6 +54,75 @@ public class RandevularController : Controller
     public async Task<IActionResult> Tamamla(int id, RandevuIslemViewModel model) =>
         SonucuGoster(id, await _randevu.TamamlaAsync(id, model.MuayeneNotu, User.Baglam()), "Randevu tamamlandı.");
 
+    public async Task<IActionResult> Create()
+    {
+        var yarin = DateTime.Today.AddDays(1);
+        if (yarin.DayOfWeek == DayOfWeek.Sunday) yarin = yarin.AddDays(1);
+        return View(await FormHazirlaAsync(new RandevuFormViewModel { Tarih = DateOnly.FromDateTime(yarin) }));
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Create(RandevuFormViewModel model)
+    {
+        if (!ModelState.IsValid) return View(await FormHazirlaAsync(model));
+
+        var sonuc = await _randevu.OlusturAsync(TalepOlustur(model), User.Baglam());
+        if (!sonuc.Basarili)
+        {
+            foreach (var h in sonuc.Hatalar) ModelState.AddModelError(string.Empty, h);
+            return View(await FormHazirlaAsync(model));
+        }
+        TempData["Basari"] = "Randevu \"Bekliyor\" durumunda oluşturuldu.";
+        return RedirectToAction(nameof(Details), new { id = sonuc.Randevu!.Id });
+    }
+
+    public async Task<IActionResult> Edit(int id)
+    {
+        var r = await _randevu.GetirAsync(id, User.Baglam());
+        if (r is null) return NotFound();
+        if (r.Durum is not (RandevuDurumu.Bekliyor or RandevuDurumu.Onaylandi))
+        {
+            TempData["Hata"] = "Yalnızca bekleyen veya onaylanmış randevular değiştirilebilir.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+        return View(await FormHazirlaAsync(new RandevuFormViewModel
+        {
+            Id = r.Id, EvcilHayvanId = r.EvcilHayvanId, HizmetId = r.HizmetId, VeterinerId = r.VeterinerId,
+            Tarih = DateOnly.FromDateTime(r.Baslangic), Saat = TimeOnly.FromDateTime(r.Baslangic), SahipNotu = r.SahipNotu
+        }));
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Edit(int id, RandevuFormViewModel model)
+    {
+        if (await _randevu.GetirAsync(id, User.Baglam()) is null) return NotFound();
+        model.Id = id;
+        if (!ModelState.IsValid) return View(await FormHazirlaAsync(model));
+
+        var sonuc = await _randevu.GuncelleAsync(id, TalepOlustur(model), User.Baglam());
+        if (!sonuc.Basarili)
+        {
+            foreach (var h in sonuc.Hatalar) ModelState.AddModelError(string.Empty, h);
+            return View(await FormHazirlaAsync(model));
+        }
+        TempData["Basari"] = "Randevu güncellendi.";
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    /// <summary>AJAX: formdaki "uygun saatler" listesi (üye formundaki uçla aynı servis).</summary>
+    [HttpGet]
+    public async Task<IActionResult> UygunSaatler(int hizmetId, DateOnly tarih, int? evcilHayvanId, int? randevuId)
+    {
+        var liste = await _randevu.UygunSaatlerAsync(hizmetId, tarih, null, evcilHayvanId, randevuId);
+        return Json(liste.Select(h => new
+        {
+            veterinerId = h.VeterinerId,
+            adSoyad = h.AdSoyad,
+            unvan = h.Unvan,
+            saatler = h.Saatler.Select(s => s.ToString("HH\\:mm"))
+        }));
+    }
+
     public async Task<IActionResult> Delete(int id)
     {
         var r = await _randevu.GetirAsync(id, User.Baglam());
@@ -69,6 +141,19 @@ public class RandevularController : Controller
         }
         TempData["Basari"] = "Randevu silindi.";
         return RedirectToAction(nameof(Index));
+    }
+
+    private static RandevuTalebi TalepOlustur(RandevuFormViewModel m) =>
+        new(m.EvcilHayvanId!.Value, m.HizmetId!.Value, m.VeterinerId!.Value, m.Tarih!.Value.ToDateTime(m.Saat!.Value), m.SahipNotu);
+
+    /// <summary>Form seçenekleri: admin tüm üyelerin hayvanlarını sahibinin adıyla görür.</summary>
+    private async Task<RandevuFormViewModel> FormHazirlaAsync(RandevuFormViewModel model)
+    {
+        var hayvanlar = await _db.EvcilHayvanlar.AsNoTracking().Include(e => e.Sahip).OrderBy(e => e.Sahip!.AdSoyad).ThenBy(e => e.Ad).ToListAsync();
+        model.Hayvanlar = new SelectList(hayvanlar.Select(e => new { e.Id, Ad = $"{e.Ad} ({e.Tur}) — {e.Sahip?.AdSoyad}" }), "Id", "Ad", model.EvcilHayvanId);
+        model.Hizmetler = await _randevu.RandevuyaAcikHizmetlerAsync();
+        model.Hekimler = await _db.Veterinerler.AsNoTracking().Include(v => v.Hizmetler).Where(v => v.Aktif).OrderBy(v => v.AdSoyad).ToListAsync();
+        return model;
     }
 
     private IActionResult SonucuGoster(int id, RandevuSonucu sonuc, string basariMesaji)
