@@ -43,7 +43,8 @@ VetKlinik/
 │   ├── Services/             # İş kuralları (MVC, API ve MCP ortak kullanır)
 │   ├── Views/                # Razor görünümleri
 │   └── wwwroot/              # CSS, JS, kütüphaneler
-└── tests/VetKlinik.Tests/    # Entegrasyon testleri
+├── tests/VetKlinik.Tests/    # Entegrasyon testleri
+└── tools/VetKlinik.McpIstemci/  # MCP sunucusunu deneyen örnek istemci (C# MCP SDK)
 ```
 
 ## Kurulum ve Çalıştırma
@@ -216,6 +217,9 @@ Bir yapay zekâ asistanı bu araçları çağırarak klinik verisine **kullanıc
   uygulamadaki *API / MCP Anahtarım* sayfasında, kullanıcının adresi ve anahtarıyla doldurulmuş olarak gösterilir
   (anahtar kişiye özel olduğundan bu dosyalar depoda yer almaz). Test için: `npx @modelcontextprotocol/inspector`
   → Transport *Streamable HTTP*, URL `http://localhost:5298/mcp`, başlık `Authorization: Bearer vk_...`.
+- **Örnek istemci:** depodaki `tools/VetKlinik.McpIstemci` konsol uygulaması bir asistanın yaptığını adım adım yapar
+  (bağlan → araçları listele → `asi_takvimi` çağır). Uygulama çalışırken:
+  `dotnet run --project tools/VetKlinik.McpIstemci -- vk_ANAHTARINIZ Pamuk`
 
 ## Testler
 
@@ -438,7 +442,8 @@ aşı kayıtları birlikte silinir (Cascade). Randevusu olan hayvan, hekim ve hi
 
 ![REST API: /api/veterinerler (DTO, JSON)](docs/ekranlar/19-api-veterinerler-json.png)
 
-**MCP istemcisinden araç çağrısı**
+**MCP istemcisinden araç çağrısı:** resmî C# MCP SDK'sıyla yazılmış istemci (`tools/VetKlinik.McpIstemci`) sunucuya API anahtarıyla
+bağlanır, araçları listeler (`tools/list`) ve "Pamuk'un bir sonraki aşısı ne zaman?" sorusu için `asi_takvimi` aracını çağırır (`tools/call`).
 
-> Bu ekran görüntüsü (MCP Inspector'da `asi_takvimi` aracının "Pamuk" ile çağrılması) `docs/ekranlar/20-mcp-inspector.png` olarak eklenecektir.
+![MCP istemcisinden asi_takvimi çağrısı](docs/ekranlar/20-mcp-istemci.png)
 
