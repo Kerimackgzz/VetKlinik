@@ -36,7 +36,7 @@
 <div class="row g-4">
     @foreach (var h in Model)
     {
-        var takvim = VetKlinik.Web.Services.EvcilHayvanServisi.AsiTakvimiHesapla(h);
+        var takvim = VetKlinik.Web.Services.EvcilHayvanServisi.AsiTakvimiHesapla(h, bugun);
         var sonraki = takvim.Yaklasan.FirstOrDefault();
         <div class="col-sm-6 col-lg-4">
             <div class="card vk-card vk-card-hover h-100">

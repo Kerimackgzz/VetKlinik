@@ -15,8 +15,13 @@ namespace VetKlinik.Web.Controllers.Api;
 public class RaporlarApiController : ControllerBase
 {
     private readonly ApplicationDbContext _db;
+    private readonly TimeProvider _saat;
 
-    public RaporlarApiController(ApplicationDbContext db) => _db = db;
+    public RaporlarApiController(ApplicationDbContext db, TimeProvider saat)
+    {
+        _db = db;
+        _saat = saat;
+    }
 
     /// <summary>
     /// GET /api/raporlar/hizmetler?baslangic=2026-12-01&amp;bitis=2026-12-31
@@ -25,7 +30,8 @@ public class RaporlarApiController : ControllerBase
     [HttpGet("hizmetler")]
     public async Task<ActionResult<RaporDto>> HizmetRaporu(DateOnly? baslangic, DateOnly? bitis)
     {
-        var bas = baslangic ?? new DateOnly(DateTime.Today.Year, DateTime.Today.Month, 1);
+        var bugun = DateOnly.FromDateTime(_saat.GetLocalNow().Date);
+        var bas = baslangic ?? new DateOnly(bugun.Year, bugun.Month, 1);
         var bit = bitis ?? bas.AddMonths(1).AddDays(-1);
         if (bit < bas)
             return BadRequest(new ProblemDetails { Status = 400, Title = "bitis tarihi baslangic tarihinden önce olamaz." });

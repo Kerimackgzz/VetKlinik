@@ -16,8 +16,16 @@ public record AsiTakvimi(EvcilHayvan Hayvan, List<AsiKaydi> Gecmis, List<AsiKayd
 public class EvcilHayvanServisi
 {
     private readonly ApplicationDbContext _db;
+    private readonly TimeProvider _saat;
 
-    public EvcilHayvanServisi(ApplicationDbContext db) => _db = db;
+    public EvcilHayvanServisi(ApplicationDbContext db, TimeProvider saat)
+    {
+        _db = db;
+        _saat = saat;
+    }
+
+    /// <summary>Uygulamanın saatine göre bugünün tarihi.</summary>
+    public DateOnly Bugun => DateOnly.FromDateTime(_saat.GetLocalNow().Date);
 
     /// <summary>Kullanıcının erişebildiği hayvanlar (yetkilendirme filtresi).</summary>
     public IQueryable<EvcilHayvan> Erisilebilir(KullaniciBaglami k) =>
@@ -59,12 +67,12 @@ public class EvcilHayvanServisi
     public async Task<AsiTakvimi?> AsiTakvimiAsync(int hayvanId, KullaniciBaglami k)
     {
         var hayvan = await Erisilebilir(k).AsNoTracking().Include(e => e.AsiKayitlari).FirstOrDefaultAsync(e => e.Id == hayvanId);
-        return hayvan is null ? null : AsiTakvimiHesapla(hayvan);
+        return hayvan is null ? null : AsiTakvimiHesapla(hayvan, Bugun);
     }
 
-    public static AsiTakvimi AsiTakvimiHesapla(EvcilHayvan hayvan)
+    public static AsiTakvimi AsiTakvimiHesapla(EvcilHayvan hayvan, DateOnly? bugunTarihi = null)
     {
-        var bugun = DateOnly.FromDateTime(DateTime.Today);
+        var bugun = bugunTarihi ?? DateOnly.FromDateTime(DateTime.Today);
         var gecmis = hayvan.AsiKayitlari.OrderByDescending(a => a.YapildigiTarih).ToList();
 
         // Her aşı adı için en son yapılan doz (LINQ GroupBy)

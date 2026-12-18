@@ -19,12 +19,14 @@ public class RandevularController : Controller
     private readonly RandevuServisi _randevu;
     private readonly EvcilHayvanServisi _hayvan;
     private readonly ApplicationDbContext _db;
+    private readonly TimeProvider _saat;
 
-    public RandevularController(RandevuServisi randevu, EvcilHayvanServisi hayvan, ApplicationDbContext db)
+    public RandevularController(RandevuServisi randevu, EvcilHayvanServisi hayvan, ApplicationDbContext db, TimeProvider saat)
     {
         _randevu = randevu;
         _hayvan = hayvan;
         _db = db;
+        _saat = saat;
     }
 
     public async Task<IActionResult> Index(RandevuDurumu? durum)
@@ -42,7 +44,7 @@ public class RandevularController : Controller
     public async Task<IActionResult> Create(int? hayvanId, int? hizmetId)
     {
         // Varsayılan tarih: yarın; pazara denk gelirse pazartesi
-        var yarin = DateTime.Today.AddDays(1);
+        var yarin = _saat.GetLocalNow().Date.AddDays(1);
         if (yarin.DayOfWeek == DayOfWeek.Sunday) yarin = yarin.AddDays(1);
         var model = new RandevuFormViewModel { EvcilHayvanId = hayvanId, HizmetId = hizmetId, Tarih = DateOnly.FromDateTime(yarin) };
         await FormHazirlaAsync(model);

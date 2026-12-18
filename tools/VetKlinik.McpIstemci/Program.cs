@@ -46,6 +46,11 @@ foreach (var arac in await istemci.ListToolsAsync())
 Console.WriteLine($"\n── tools/call asi_takvimi(hayvanAdi: \"{hayvanAdi}\") ───────");
 var sonuc = await istemci.CallToolAsync("asi_takvimi", new Dictionary<string, object?> { ["hayvanAdi"] = hayvanAdi });
 var metin = ((TextContentBlock)sonuc.Content.First()).Text;
+if (sonuc.IsError == true)
+{
+    Console.WriteLine($"Araç hata döndürdü: {metin}");
+    return 2;
+}
 using var belge = JsonDocument.Parse(metin);
 Console.WriteLine(JsonSerializer.Serialize(belge.RootElement, okunurJson));
 

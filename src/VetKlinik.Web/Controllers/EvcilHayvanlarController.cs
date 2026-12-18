@@ -156,7 +156,7 @@ public class EvcilHayvanlarController : Controller
             .Include(e => e.AsiKayitlari).Include(e => e.Sahip).OrderBy(e => e.Ad).ToListAsync();
         return View(new AsiTakvimiSayfasiViewModel
         {
-            Takvimler = hayvanlar.Select(EvcilHayvanServisi.AsiTakvimiHesapla).ToList()
+            Takvimler = hayvanlar.Select(h => EvcilHayvanServisi.AsiTakvimiHesapla(h, _servis.Bugun)).ToList()
         });
     }
 

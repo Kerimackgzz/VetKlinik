@@ -19,11 +19,13 @@ public class RandevularController : Controller
 {
     private readonly RandevuServisi _randevu;
     private readonly ApplicationDbContext _db;
+    private readonly TimeProvider _saat;
 
-    public RandevularController(RandevuServisi randevu, ApplicationDbContext db)
+    public RandevularController(RandevuServisi randevu, ApplicationDbContext db, TimeProvider saat)
     {
         _randevu = randevu;
         _db = db;
+        _saat = saat;
     }
 
     /// <summary>Durum, hekim ve tarihe göre filtreleme (LINQ).</summary>
@@ -56,7 +58,7 @@ public class RandevularController : Controller
 
     public async Task<IActionResult> Create()
     {
-        var yarin = DateTime.Today.AddDays(1);
+        var yarin = _saat.GetLocalNow().Date.AddDays(1);
         if (yarin.DayOfWeek == DayOfWeek.Sunday) yarin = yarin.AddDays(1);
         return View(await FormHazirlaAsync(new RandevuFormViewModel { Tarih = DateOnly.FromDateTime(yarin) }));
     }

@@ -16,11 +16,13 @@ public class AsiKayitlariController : Controller
 {
     private readonly ApplicationDbContext _db;
     private readonly EvcilHayvanServisi _servis;
+    private readonly TimeProvider _saat;
 
-    public AsiKayitlariController(ApplicationDbContext db, EvcilHayvanServisi servis)
+    public AsiKayitlariController(ApplicationDbContext db, EvcilHayvanServisi servis, TimeProvider saat)
     {
         _db = db;
         _servis = servis;
+        _saat = saat;
     }
 
     public async Task<IActionResult> Create(int hayvanId)
@@ -31,7 +33,7 @@ public class AsiKayitlariController : Controller
         {
             EvcilHayvanId = hayvan.Id,
             HayvanAdi = hayvan.Ad,
-            YapildigiTarih = DateOnly.FromDateTime(DateTime.Today)
+            YapildigiTarih = DateOnly.FromDateTime(_saat.GetLocalNow().Date)
         });
     }
 

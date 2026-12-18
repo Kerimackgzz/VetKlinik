@@ -142,6 +142,7 @@ Kimlik doğrulama: okuma uçlarında tarayıcı oturumu veya API anahtarı, yazm
 | GET | `/api/veterinerler/{id}` | Hekim detayı | Herkes | 200, 404 |
 | GET | `/api/veterinerler/uygun?hizmetId=&tarih=yyyy-MM-dd` | Belirli tarihte, seçilen hizmet için uygun hekimler ve boş saatler | Herkes | 200, 400, 404 |
 | GET | `/api/evcilhayvanlar?tur=` | Kullanıcının hayvanları | Üye | 200, 401 |
+| GET | `/api/evcilhayvanlar/{id}` | Evcil hayvan detayı | Sahibi | 200, 401, 404 |
 | GET | `/api/evcilhayvanlar/{id}/asilar` | Aşı geçmişi, yaklaşan ve gecikmiş dozlar | Sahibi | 200, 401, 404 |
 | GET | `/api/randevular?durum=&tarih=` | Kullanıcının randevuları | Giriş | 200, 401 |
 | GET | `/api/randevular/{id}` | Randevu detayı | Sahibi / hekim / admin | 200, 401, 404 |

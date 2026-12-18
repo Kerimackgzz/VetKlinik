@@ -13,11 +13,17 @@ namespace VetKlinik.Web.Areas.Admin.Controllers;
 public class PanelController : Controller
 {
     private readonly ApplicationDbContext _db;
-    public PanelController(ApplicationDbContext db) => _db = db;
+    private readonly TimeProvider _saat;
+
+    public PanelController(ApplicationDbContext db, TimeProvider saat)
+    {
+        _db = db;
+        _saat = saat;
+    }
 
     public async Task<IActionResult> Index()
     {
-        var bugun = DateTime.Today;
+        var bugun = _saat.GetLocalNow().Date;
         var model = new AdminPanelViewModel
         {
             KlinikSayisi = await _db.Klinikler.CountAsync(),
